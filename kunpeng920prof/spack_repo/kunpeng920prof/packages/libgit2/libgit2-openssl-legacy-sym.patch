@@ -1,0 +1,19 @@
+--- a/src/libgit2/streams/openssl.c	2026-11-26 20:40:48.096184440 +0800
++++ b/src/libgit2/streams/openssl.c	2026-11-26 20:40:57.092184440 +0800
+@@ -11,6 +11,16 @@
+ 
+ #ifdef GIT_OPENSSL
+ 
++/*
++ * Compatibility workaround: when compiling against OpenSSL 3.x headers but
++ * linking against libssl 1.1.1, the OpenSSL 3 headers map the legacy
++ * SSL_get_peer_certificate() symbol onto SSL_get1_peer_certificate(), which
++ * does not exist in libssl 1.1.1. Use the legacy symbol directly so the
++ * linker resolves it against libssl 1.1.1.
++ */
++#undef SSL_get_peer_certificate
++X509 *SSL_get_peer_certificate(const SSL *ssl);
++
+ #include <ctype.h>
+ 
+ #include "common.h"

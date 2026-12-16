@@ -1,0 +1,67 @@
+From: wuhuajian <wuhuajian@localhost>
+Subject: [PATCH] gesdd: pass real RWORK/IWORK buffers in the workspace query
+
+KML (Kunpeng Math Library, the LAPACK that numpy/scipy link against on
+aarch64) validates every pointer argument of ?GESDD and calls XERBLA when
+RWORK or IWORK is null -- even for the workspace query (LWORK = -1):
+
+    On entry to SGESDD parameter number 100013 had an illegal value   (IWORK)
+    On entry to CGESDD parameter number 100014 had an illegal value   (RWORK)
+    ... followed by 100013 (IWORK) once RWORK is non-null
+
+Reference LAPACK never touches IWORK/RWORK during the query, so upstream
+jaxlib passes nullptr and works everywhere except on KML, where every
+jnp.linalg.svd fails with
+
+    ValueError: On entry to SGESDD parameter number 100013 had an illegal value
+    SystemError: <nanobind.nb_func object> returned a result with an error set
+
+raised from the *_gesdd_work_size functions.
+
+Allocate buffers of the documented sizes for the duration of the query
+(8*min(M,N) ints for IWORK, ComplexGesddRworkSize() for RWORK).  The
+std::max(1, ...) keeps the buffers non-empty so that data() is never null.
+---
+ jaxlib/cpu/lapack_kernels.cc | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/jaxlib/cpu/lapack_kernels.cc b/jaxlib/cpu/lapack_kernels.cc
+index 57d078f..eb434fa 100644
+--- a/jaxlib/cpu/lapack_kernels.cc
++++ b/jaxlib/cpu/lapack_kernels.cc
+@@ -27,6 +27,7 @@ limitations under the License.
+ #include <string>
+ #include <tuple>
+ #include <type_traits>
++#include <vector>
+ 
+ #include "absl/algorithm/container.h"
+ #include "absl/base/dynamic_annotations.h"
+@@ -433,8 +434,12 @@ int64_t RealGesdd<T>::Workspace(lapack_int m, lapack_int n,
+   int info = 0;
+   int ldvt = job_opt_full_matrices ? n : std::min(m, n);
+   char jobz = GesddJobz(job_opt_compute_uv, job_opt_full_matrices);
++  // Reference LAPACK does not touch IWORK during the workspace query, but KML
++  // (the LAPACK of Kunpeng aarch64) rejects a null pointer via XERBLA, so pass
++  // a buffer of the documented size. Never empty, so data() is never null.
++  std::vector<lapack_int> iwork(std::max<int64_t>(1, GesddIworkSize(m, n)));
+   fn(&jobz, &m, &n, nullptr, &m, nullptr, nullptr, &m, nullptr, &ldvt, &work,
+-     &lwork, nullptr, &info);
++     &lwork, iwork.data(), &info);
+   return info ? -1 : static_cast<int>(work);
+ }
+ 
+@@ -507,8 +512,12 @@ int64_t ComplexGesdd<T>::Workspace(lapack_int m, lapack_int n,
+   int info = 0;
+   int ldvt = job_opt_full_matrices ? n : std::min(m, n);
+   char jobz = GesddJobz(job_opt_compute_uv, job_opt_full_matrices);
++  // Same as RealGesdd<T>::Workspace: KML rejects null RWORK and IWORK here.
++  std::vector<typename T::value_type> rwork(
++      std::max<int64_t>(1, ComplexGesddRworkSize(m, n, job_opt_compute_uv)));
++  std::vector<lapack_int> iwork(std::max<int64_t>(1, GesddIworkSize(m, n)));
+   fn(&jobz, &m, &n, nullptr, &m, nullptr, nullptr, &m, nullptr, &ldvt, &work,
+-     &lwork, nullptr, nullptr, &info);
++     &lwork, rwork.data(), iwork.data(), &info);
+   return info ? -1 : static_cast<int>(work.real());
+ }
+ 

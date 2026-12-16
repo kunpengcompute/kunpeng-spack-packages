@@ -1,0 +1,15 @@
+--- a/include/systems/parameter_accessor.h
++++ b/include/systems/parameter_accessor.h
+@@ -147,6 +147,11 @@
+   /**
+    * Getter: get the value of the parameter we access.
+    */
++  T get () const { return _accessor.get(); }
++
++  /**
++   * Getter: get the value of the parameter we access.
++   */
+   operator T () const { return _accessor.get(); }
+ 
+ #ifdef LIBMESH_DEFAULT_QUADRUPLE_PRECISION
+<id>3c2b0a81-9c4b-45d4-9470-ab6d69976abc</id>

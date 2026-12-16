@@ -1,0 +1,18 @@
+Fix a compile-time constant integer overflow reported by the classic flang
+based BiSheng compiler (F90-S-0155: Integer overflow occurred when
+evaluating **).  2**32 overflows a default-kind (4-byte) integer during
+constant folding; using an 8-byte literal 2_8**32 keeps the same runtime
+result (the value is converted back to kind=4 by the floor/assignment with
+the expected wrap-around) while compiling with both gfortran and flang.
+
+--- a/src/specfem3D/read_stations.f90
++++ b/src/specfem3D/read_stations.f90
+@@ -579,7 +579,7 @@
+   ! initializes MD5 hash values
+   ! binary integer part of the sines of integers (Radians) as constants
+   do i = 1,64
+-    K(i) = floor(2**32 * dabs(dsin((i-1) + 1.d0)))
++    K(i) = floor(2_8**32 * dabs(dsin((i-1) + 1.d0)))
+   enddo
+
+   ! magic numbers: the original MD5 algorithm seems to use big endian initializations

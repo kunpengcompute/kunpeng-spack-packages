@@ -1,0 +1,112 @@
+From: wuhuajian <wuhuajian@localhost>
+Subject: [PATCH] linalg: make ?gelsd / ?ungqr work with KML on empty and degenerate problems
+
+KML (Kunpeng Math Library, the LAPACK numpy links against on aarch64) is
+stricter than reference LAPACK in three places exercised by
+numpy.linalg.lstsq / numpy.linalg.qr:
+
+1. ?GELSD validates the RCOND pointer even during the workspace query
+   (LWORK = -1).  init_gelsd() never initialises params->RCOND before that
+   query (it is only assigned later, in lstsq()), so KML raises
+
+       ValueError: On entry to ZGELSD parameter number 100009 had an illegal value
+
+   whenever the uninitialised stack slot happens to be NULL -- this is not
+   limited to empty problems (jax tests/linalg_test.py testLstsq7, shape
+   (4, 6), fails the same way).  Pass a valid dummy RCOND to the query.
+
+2. The workspace query of ?GELSD returns 0 for an empty problem (m == 0 or
+   n == 0), and the real call then rejects LWORK = 0:
+
+       ValueError: On entry to DGELSD parameter number 12 had an illegal value
+
+   Clamp work_count to at least 1.
+
+3. The complex init_gqr_common() overrides LWORK = work_count although it
+   allocates max(max(1, n), work_count) elements.  For n == 0 KML's query
+   returns 0, so ?UNGQR is called with LWORK = 0:
+
+       ValueError: On entry to ZUNGQR parameter number 8 had an illegal value
+
+   Keep the clamped value, like the real-valued overload already does.
+
+Reference LAPACK never reads RCOND during the query and returns a
+workspace size >= 1 for empty problems, so upstream numpy is unaffected;
+these changes are therefore harmless on other LAPACK implementations.
+
+--- a/numpy/linalg/umath_linalg.cpp
++++ b/numpy/linalg/umath_linalg.cpp
+@@ -3445,8 +3445,10 @@
+ 
+     work = mem_buff2;
+ 
++    /* Keep LWORK = max(max(1, n), work_count): KML's query returns 0 for an
++     * empty problem (n == 0) and ?UNGQR then rejects LWORK < 1
++     * ("ZUNGQR parameter number 8"). */
+     params->WORK = (ftyp*)work;
+-    params->LWORK = work_count;
+ 
+     return 1;
+  error:
+@@ -3761,10 +3763,15 @@
+         /* compute optimal work size */
+         ftyp work_size_query;
+         fortran_int iwork_size_query;
++        ftyp rcond_query = 0;
+ 
+         params->WORK = &work_size_query;
+         params->IWORK = &iwork_size_query;
+         params->RWORK = NULL;
++        /* KML checks the RCOND pointer even during the workspace query
++         * ("?GELSD parameter number 100009"), so it must not be left
++         * uninitialised here. */
++        params->RCOND = &rcond_query;
+         params->LWORK = -1;
+ 
+         if (call_gelsd(params) != 0)
+@@ -3772,7 +3779,13 @@
+ 
+         work_count = (fortran_int)work_size_query;
+ 
+-        work_size  = (size_t) work_size_query * sizeof(ftyp);
++        /* KML returns 0 for an empty problem (m == 0 or n == 0) but rejects
++         * LWORK < 1 in the real call ("?GELSD parameter number 12"). */
++        if (work_count < 1) {
++            work_count = 1;
++        }
++
++        work_size  = (size_t) work_count * sizeof(ftyp);
+         iwork_size = (size_t)iwork_size_query * sizeof(fortran_int);
+     }
+ 
+@@ -3882,10 +3895,15 @@
+         ftyp work_size_query;
+         frealtyp rwork_size_query;
+         fortran_int iwork_size_query;
++        frealtyp rcond_query = 0;
+ 
+         params->WORK = &work_size_query;
+         params->IWORK = &iwork_size_query;
+         params->RWORK = &rwork_size_query;
++        /* KML checks the RCOND pointer even during the workspace query
++         * ("?GELSD parameter number 100009"), so it must not be left
++         * uninitialised here. */
++        params->RCOND = &rcond_query;
+         params->LWORK = -1;
+ 
+         if (call_gelsd(params) != 0)
+@@ -3893,7 +3911,13 @@
+ 
+         work_count = (fortran_int)work_size_query.r;
+ 
+-        work_size  = (size_t )work_size_query.r * sizeof(ftyp);
++        /* KML returns 0 for an empty problem (m == 0 or n == 0) but rejects
++         * LWORK < 1 in the real call ("?GELSD parameter number 12"). */
++        if (work_count < 1) {
++            work_count = 1;
++        }
++
++        work_size  = (size_t )work_count * sizeof(ftyp);
+         rwork_size = (size_t)rwork_size_query * sizeof(frealtyp);
+         iwork_size = (size_t)iwork_size_query * sizeof(fortran_int);
+     }

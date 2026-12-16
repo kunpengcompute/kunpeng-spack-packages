@@ -1,0 +1,3 @@
+# Python bytecode cache (spack 在解析 package.py 时生成)
+__pycache__/
+*.py[cod]

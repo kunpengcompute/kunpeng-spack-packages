@@ -1,0 +1,45 @@
+FDF 自带的 iso_fortran_env.F90 与 Fortran 标准内建模块同名。bisheng flang
+编译 fdf.F90（USE io_fdf）时会把 io_fdf.mod 里记录的 iso_fortran_env 解析到
+内建模块，两者符号表不一致，触发内部编译器错误：
+  F90-S-0000-Internal compiler error. import: module iso_fortran_env
+  member symbol integer_kinds not found!
+此外 fdf 构建完成后会把本模块的 .mod 拷到 Obj/，覆盖内建模块并污染后续
+所有 USE mpi_siesta 的编译单元。
+
+本补丁去掉对该模块的依赖：io_fdf.F90 用到 OUTPUT_UNIT/ERROR_UNIT 已由文件
+内的 #define 提供，fdf.F90 只用到 INPUT_UNIT，补一个 #define。libfdf 因此
+不再编译 iso_fortran_env.F90，内建模块不再被遮蔽（gcc 构建同样适用）。
+
+--- a/Src/fdf/fdf.F90
++++ b/Src/fdf/fdf.F90
+@@ -1,4 +1,5 @@
+ #define THIS_FILE "fdf.F90"
++#define INPUT_UNIT 5
+ !=====================================================================
+ !
+ ! This file is part of the FDF package.
+--- a/Src/fdf/io_fdf.F90
++++ b/Src/fdf/io_fdf.F90
+@@ -23,7 +23,7 @@
+ MODULE io_fdf
+   USE utils
+   USE prec
+-  USE iso_fortran_env
++  ! USE iso_fortran_env  ! bisheng flang: clashes with intrinsic module of same name
+   implicit none
+ 
+ ! General callable functions
+--- a/Src/fdf/makefile
++++ b/Src/fdf/makefile
+@@ -33,9 +33,9 @@
+ 	cp libfdf.a ..
+ 	@cp -p *.*d ..     
+ #
+-libfdf.a: check_flags iso_fortran_env.o fdf.o io_fdf.o parse.o utils.o prec.o 
++libfdf.a: check_flags fdf.o io_fdf.o parse.o utils.o prec.o 
+ 	$(AR) $(ARFLAGS_EXTRA) cru libfdf.a \
+-                iso_fortran_env.o fdf.o io_fdf.o parse.o utils.o prec.o 
++                fdf.o io_fdf.o parse.o utils.o prec.o 
+ 	-$(RANLIB) libfdf.a
+ 
+ check_flags:

@@ -1,0 +1,12 @@
+--- a/mpb/my-smob.h	2020-10-24 02:44:49.000000000 +0800
++++ b/mpb/my-smob.h	2026-06-24 14:41:55.188000000 +0800
+@@ -39,8 +39,7 @@
+        SCM_NEWSMOB(ANSWER, scm_tc16_smob_ ## T, PSMOB)
+ #else
+ #  define NEWCELL_SMOB(ANSWER,T,PSMOB) do { \
+-     SCM_NEWCELL((ANSWER)); \
+-     SCM_SETCAR((ANSWER),scm_tc16_smob_ ## T); \
++     SCM_SETCAR((ANSWER),(SCM) scm_tc16_smob_ ## T); \
+      SCM_SETCDR((ANSWER),(SCM) (PSMOB)); \
+    } while (0)
+ #endif
