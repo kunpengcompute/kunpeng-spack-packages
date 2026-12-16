@@ -1,0 +1,20 @@
+--- a/Makefile    2009-10-11 00:00:20.000000000 +0800
++++ b/Makefile    2026-09-01 10:13:04.612271090 +0800
+@@ -30,14 +30,14 @@
+ FORCE_DYNAMIC =
+
+ # Put C++ compiler here; Windows has it's own specific version
+-CXX_UNIX = g++
++cXX_UNIX = clang++
+ CXX_WIN = c:\bin\mingw\bin\mingw32-g++.exe
+
+ # Any other compiler flags here ( -Wall, -g, etc)
+-CXXFLAGS =
++CXXFLAGS = -Wno-return-type
+
+ # Misc
+-LIB_LAPACK = /usr/lib/liblapack.so.3
++LIB_LAPACK = ${LAPACK_PATH}/libklapack_full.so
+
+
+ # --------------------------------------------------------------------

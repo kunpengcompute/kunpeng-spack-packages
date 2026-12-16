@@ -1,0 +1,22 @@
+--- a/src/utils/htslib/Makefile	2021-01-24 03:33:26.000000000 +0800
++++ b/src/utils/htslib/Makefile	2026-07-03 09:37:04.051775320 +0800
+@@ -22,7 +22,7 @@
+ # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ # DEALINGS IN THE SOFTWARE.
+ 
+-CC     = gcc
++CC     = clang
+ AR     = ar
+ RANLIB = ranlib
+ 
+--- a/Makefile	2021-01-24 03:33:26.000000000 +0800
++++ b/Makefile	2026-07-03 09:36:30.455775320 +0800
+@@ -21,7 +21,7 @@
+ BIN_DIR	= bin
+ SRC_DIR	= src
+ 
+-CXX     = g++
++CXX     = clang++
+ 
+ ifeq ($(DEBUG),1)
+ BT_CPPFLAGS = -DDEBUG -D_DEBUG -D_FILE_OFFSET_BITS=64 -DWITH_HTS_CB_API $(INCLUDES)

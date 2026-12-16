@@ -1,0 +1,52 @@
+--- a/src/util/ga_it_lsolve.F	2026-11-12 15:46:17.575008920 +0800
++++ b/src/util/ga_it_lsolve.F	2026-11-12 15:46:17.591008920 +0800
+@@ -79,7 +79,7 @@
+       parameter (mone = -1.0d0, one = 1.0d0, zero = 0.0d0)
+       integer temp(maxdim), info ! For dgesv
+       integer i, nsub
+-c     integer j
++      integer j
+       logical odebug
+       logical owarn
+ c
+@@ -178,22 +178,24 @@
+ *     $        g_soln, 1, n, 1, 1, 
+ *     $        g_x, 1, n, nsub, nsub) 
+ c
+-c     Now have nsub vectors and products in g_x and g_p
+-c     and the rhs back in g_b. Form the reduced space matrices
+-c
+-         call ga_local_mdot(n, nsub, nsub, aa, maxdim, g_p, g_p)
+-         call ga_local_mdot(n, nsub, 1,    bb, nsub,   g_p, g_b)
+-*         do i = 1, nsub
+-*            do j = 1, i
+-*               aa(j,i) = ga_ddot_patch(
+-*     $              g_p, 'n', 1, n, i, i, 
+-*     $              g_p, 'n', 1, n, j, j)
+-*               aa(i,j) = aa(j,i)
+-*            end do
+-*            bb(i) = ga_ddot_patch(
+-*     $           g_p, 'n', 1, n, i, i,
+-*     $           g_b, 'n', 1, n, 1, 1)
+-*         end do
++c     Note: ga_local_mdot may not be used with the same GA for both
++c     arguments (g_p,g_p) -- doing so performs two ga_access calls on
++c     the same array, which is not supported and can yield a corrupted
++c     (non-symmetric) reduced-space matrix.  Form it with ga_ddot_patch.
++c
++*         call ga_local_mdot(n, nsub, nsub, aa, maxdim, g_p, g_p)
++*         call ga_local_mdot(n, nsub, 1,    bb, nsub,   g_p, g_b)
++         do i = 1, nsub
++            do j = 1, i
++               aa(j,i) = ga_ddot_patch(
++     $              g_p, 'n', 1, n, i, i, 
++     $              g_p, 'n', 1, n, j, j)
++               aa(i,j) = aa(j,i)
++            end do
++            bb(i) = ga_ddot_patch(
++     $           g_p, 'n', 1, n, i, i,
++     $           g_b, 'n', 1, n, 1, 1)
++         end do
+          if (odebug .and. ga_nodeid().eq.0) then
+             write(6,*) ' ga_iter_lsolve: Reduced space matrix '
+             call output(aa, 1, nsub, 1, nsub, maxdim, nsub, 1)

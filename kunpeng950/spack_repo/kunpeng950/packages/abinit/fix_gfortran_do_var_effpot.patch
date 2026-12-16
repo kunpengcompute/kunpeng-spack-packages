@@ -1,0 +1,22 @@
+--- a/src/78_effpot/m_fit_polynomial_coeff.F90
++++ b/src/78_effpot/m_fit_polynomial_coeff.F90
+@@ -929,7 +929,7 @@
+  character(len=5),intent(in) :: symbols(natom)
+ !Local variables ---------------------------------------
+ !scalar
+- integer :: ia,ib,ii,icoeff1,icoeff_tmp,icoeff_str
++ integer :: ia,ib,ii,icoeff1,icoeff_tmp,icoeff_str,icoeff_arg
+  integer :: irpt,isym,idisp,iterm,mu,nbody_in,ncoeff_max,ndisp,pa,pb
+  integer :: nterm_max
+  real(dp):: coefficient,weight
+@@ -1088,8 +1088,9 @@
+      end if!end if power < power_min
+ 
+      if(compatible)then
++       icoeff_arg = icoeff1
+        call computeNorder(cell,coeffs_out,compatibleCoeffs,list_coeff,list_str,index_coeff,&
+-&                         icoeff1,icoeff_tot,natom,ncoeff,nstr,ncoeff_out,nrpt,nsym,power+1,&
++&                         icoeff_arg,icoeff_tot,natom,ncoeff,nstr,ncoeff_out,nrpt,nsym,power+1,&
+ &                         power_min,power_max,symbols,nbody=nbody_in,compute=need_compute,&
+ &                         anharmstr=need_anharmstr,spcoupling=need_spcoupling)
+      end if

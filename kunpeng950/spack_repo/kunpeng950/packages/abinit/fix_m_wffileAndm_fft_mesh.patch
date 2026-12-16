@@ -1,0 +1,31 @@
+--- a/src/51_manage_mpi/m_wffile.F90	2019-06-24 12:43:14.000000000 +0800
++++ b/src/51_manage_mpi/m_wffile.F90	2026-07-22 14:38:56.649817810 +0800
+@@ -433,7 +433,7 @@
+  integer(kind=4)  :: delim_record4(1)
+  integer(kind=8)  :: delim_record8(1)
+ #if defined HAVE_FC_INT_QUAD
+- integer(kind=16) :: delim_record16(1)
++ integer(kind=8) :: delim_record16(1)
+ #endif
+ !character(len=500) :: msg
+ !arrays
+@@ -1945,7 +1945,7 @@
+  integer(kind=8),allocatable :: bufdelim8(:)
+  real(dp),allocatable :: buf(:),tempo_buf(:)
+ #if defined HAVE_FC_INT_QUAD
+- integer(kind=16),allocatable :: bufdelim16(:)
++ integer(kind=8),allocatable :: bufdelim16(:)
+ #endif
+ #endif
+ 
+--- a/src/52_fft_mpi_noabirule/m_fft_mesh.F90	2019-06-24 12:43:14.000000000 +0800
++++ b/src/52_fft_mpi_noabirule/m_fft_mesh.F90	2026-07-22 20:13:08.201817810 +0800
+@@ -894,7 +894,7 @@
+ 
+  err(:,:)=zero
+ 
+-!$OMP PARALLEL DO PRIVATE(R1_FFT,ir1,R2_FFT,jx,jy,jz) reduction(MAX:err)
++! $OMP PARALLEL DO PRIVATE(R1_FFT,ir1,R2_FFT,jx,jy,jz) reduction(MAX:err)
+  do iz=0,ngfft3-1
+    R1_FFT(3)=DBLE(iz)
+    do iy=0,ngfft2-1

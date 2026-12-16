@@ -1,0 +1,54 @@
+--- a/src/grid/derivatives_inc.F90
++++ b/src/grid/derivatives_inc.F90
+@@ -693,6 +693,7 @@
+   class(batch_t), target, optional, intent(inout) :: xyz(:)
+ 
+   class(batch_t), pointer:: xyz_(:)
++  class(batch_t), pointer:: uvw_(:)
+   integer :: ist, ip, idim1, idim2
+   R_TYPE, allocatable :: tmp(:)
+ 
+@@ -702,6 +703,9 @@
+   else
+     xyz_ => uvw
+   end if
++  ! this pointer assigment is needed as a workaround for gcc 12
++  ! otherwise it throws errors related to openmp and polymorphic arrays
++  uvw_ => uvw
+   ASSERT(size(uvw) == der%dim)
+   ASSERT(size(xyz_) == der%dim)
+   do idim1 = 1, der%dim
+@@ -713,7 +717,7 @@
+ 
+   select case (uvw(1)%status())
+   case (BATCH_NOT_PACKED)
+-    do ist = 1, uvw(1)%nst_linear
++    do ist = 1, uvw_(1)%nst_linear
+       !$omp parallel do private(tmp, ip, idim1, idim2)
+       do ip = 1, der%mesh%np
+         tmp = R_TOTYPE(M_ZERO)
+@@ -721,7 +725,7 @@
+         do idim2 = 1, der%dim
+           do idim1 = 1, der%dim
+             tmp(idim1) = tmp(idim1) + &
+-              der%mesh%sb%latt%klattice_primitive(idim1, idim2) * uvw(idim2)%X(ff_linear)(ip, ist)
++              der%mesh%sb%latt%klattice_primitive(idim1, idim2) * uvw_(idim2)%X(ff_linear)(ip, ist)
+           end do
+         end do
+         do idim1 = 1, der%dim
+@@ -732,13 +736,13 @@
+   case (BATCH_PACKED)
+     !$omp parallel do private(tmp, ip, ist, idim1, idim2)
+     do ip = 1, der%mesh%np
+-      do ist = 1, uvw(1)%nst_linear
++      do ist = 1, uvw_(1)%nst_linear
+         tmp = R_TOTYPE(M_ZERO)
+         ! Grad_xyw = Bt Grad_uvw, see Chelikowsky after Eq. 10
+         do idim2 = 1, der%dim
+           do idim1 = 1, der%dim
+             tmp(idim1) = tmp(idim1) + &
+-              der%mesh%sb%latt%klattice_primitive(idim1, idim2) * uvw(idim2)%X(ff_pack)(ist, ip)
++              der%mesh%sb%latt%klattice_primitive(idim1, idim2) * uvw_(idim2)%X(ff_pack)(ist, ip)
+           end do
+         end do
+         do idim1 = 1, der%dim

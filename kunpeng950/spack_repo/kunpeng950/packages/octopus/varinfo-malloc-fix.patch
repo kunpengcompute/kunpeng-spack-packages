@@ -1,0 +1,10 @@
+--- a/src/basic/varinfo_low.c
++++ b/src/basic/varinfo_low.c
+@@ -182,7 +182,7 @@
+ 	  lopt = (opt_type *) malloc(sizeof(opt_type));
+ 	  lvar->opt = lopt;
+ 	}else{
+-	  lopt->next = (opt_type *) malloc(sizeof(var_type));
++	  lopt->next = (opt_type *) malloc(sizeof(opt_type));
+ 	  lopt = lopt->next;
+ 	}

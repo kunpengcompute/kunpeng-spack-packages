@@ -1,0 +1,12 @@
+--- a/cime/config/cesm/machines/config_compilers.xml
++++ b/cime/config/cesm/machines/config_compilers.xml
+@@ -156,6 +156,9 @@
+        into the Macros.make NETCDF_C_PATH/NETCDF_FORTRAN_PATH variables. -->
+   <NETCDF_C_PATH>$ENV{NETCDF_C_ROOT}</NETCDF_C_PATH>
+   <NETCDF_FORTRAN_PATH>$ENV{NETCDF_FORTRAN_ROOT}</NETCDF_FORTRAN_PATH>
++  <!-- parallel-netCDF (only with the cesm +pnetcdf variant); PNETCDF_ROOT is
++       exported by the cesm spack package when +pnetcdf is enabled. -->
++  <PNETCDF_PATH>$ENV{PNETCDF_ROOT}</PNETCDF_PATH>
+ </compiler>
+ 
+ 

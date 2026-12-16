@@ -1,0 +1,22 @@
+diff --git a/src/share/util/shr_sys_mod.F90 b/src/share/util/shr_sys_mod.F90
+index b89df7488..085f43f8e 100644
+--- a/cime/src/share/util/shr_sys_mod.F90
++++ b/cime/src/share/util/shr_sys_mod.F90
+@@ -67,7 +67,7 @@ SUBROUTINE shr_sys_system(str,rcode)
+    integer(SHR_KIND_IN),intent(out) :: rcode  ! function return error code
+ 
+    !----- functions -----
+-#if (defined LINUX && !defined CPRGNU)
++#if (defined LINUX && (!defined CPRGNU || defined CPRFLANG))
+    integer(SHR_KIND_IN),external    :: system ! function to envoke shell command
+ #endif
+ 
+@@ -112,7 +112,7 @@ SUBROUTINE shr_sys_chdir(path, rcode)
+ 
+    !----- local -----
+    integer(SHR_KIND_IN)             :: lenpath ! length of path
+-#if (defined AIX || (defined LINUX && !defined CPRGNU && !defined CPRNAG) || defined CPRINTEL)
++#if (defined AIX || (defined LINUX && (!defined CPRGNU || defined CPRFLANG) && !defined CPRNAG) || defined CPRINTEL)
+    integer(SHR_KIND_IN),external    :: chdir   ! AIX system call
+ #endif
+ 

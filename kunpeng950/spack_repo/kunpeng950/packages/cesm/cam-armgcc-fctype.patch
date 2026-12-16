@@ -1,0 +1,25 @@
+diff --git a/components/cam/bld/config_files/definition.xml b/components/cam/bld/config_files/definition.xml
+index ecb1fb57..b2ed39fc 100644
+--- a/components/cam/bld/config_files/definition.xml
++++ b/components/cam/bld/config_files/definition.xml
+@@ -213,7 +213,7 @@ User specified C compiler options to append to Makefile defaults.
+ <entry id="fc" value="">
+ User specified Fortran compiler overrides Makefile default.
+ </entry>
+-<entry id="fc_type" valid_values="cray,pgi,intel,gnu,pathscale,ibm,nag" value="">
++<entry id="fc_type" valid_values="cray,pgi,intel,gnu,pathscale,ibm,nag,armgcc" value="">
+ Type of Fortran compiler.  Used when -fc specifies a generic wrapper script
+ such as mpif90 or ftn.
+ </entry>
+diff --git a/components/cam/bld/configure b/components/cam/bld/configure
+index 25cf90fd..71b0b2af 100755
+--- a/components/cam/bld/configure
++++ b/components/cam/bld/configure
+@@ -1684,6 +1684,7 @@ if ($cc eq '') {
+         elsif ($fc_type eq 'nag')       { $cc = 'gcc'; }
+         elsif ($fc_type eq 'pathscale') { $cc = 'pathcc'; }
+         elsif ($fc_type eq 'gnu')       { $cc = 'gcc'; }
++        elsif ($fc_type eq 'armgcc')    { $cc = 'gcc'; }
+         elsif ($fc_type eq 'ibm')       { $cc = 'xlc'; }
+     }
+ }

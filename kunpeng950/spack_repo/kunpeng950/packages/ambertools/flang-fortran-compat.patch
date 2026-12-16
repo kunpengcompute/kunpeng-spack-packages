@@ -1,0 +1,49 @@
+diff -ruN a/AmberTools/src/sander/asm.F90 b/AmberTools/src/sander/asm.F90
+--- a/AmberTools/src/sander/asm.F90	2026-10-13 14:02:20.796328080 +0800
++++ b/AmberTools/src/sander/asm.F90	2026-10-13 14:02:20.800328080 +0800
+@@ -773,8 +773,9 @@
+         subroutine add_force_sz !Potential along path CV (for precise PMF calculation)
+         
+ #include "../include/memory.h"        
+-            _REAL_, dimension(natom*3) :: grad_s, grad_z
++            _REAL_, dimension(:), allocatable :: grad_s, grad_z
+             
++            allocate(grad_s(natom*3), grad_z(natom*3))
+             call get_s(CVs, s, z, Jacobian, grad_s, grad_z)
+             energy = K_l(node)*0.5*(s-pos(node))**2 + K_d*0.5*merge(z, 0._8, z>0._8)**2
+ 
+diff -ruN a/AmberTools/src/sander/CMakeLists.txt b/AmberTools/src/sander/CMakeLists.txt
+--- a/AmberTools/src/sander/CMakeLists.txt	2026-10-13 14:02:20.804328080 +0800
++++ b/AmberTools/src/sander/CMakeLists.txt	2026-10-13 14:02:20.820328080 +0800
+@@ -40,6 +40,15 @@
+ 
+ set(SEBOMD_SOURCE sebomd_module.F90 sebomd_arrays.F90)
+ 
++# SPACK PATCH (Kunpeng/BiSheng adaptation): classic flang (BiSheng Fortran,
++# CMAKE_Fortran_COMPILER_ID "Flang") crashes with an internal compiler error
++# ("get_header_member, bad static descriptor") when it optimizes asm.F90 at
++# -O2/-O3.  Compile only this file at -O1, which is sufficient for correct
++# code generation (verified with BiSheng flang 1.5 / HPCKit 26.0.RC1).
++if(CMAKE_Fortran_COMPILER_ID MATCHES "Flang")
++  set_source_files_properties(asm.F90 PROPERTIES COMPILE_OPTIONS "-O1")
++endif()
++
+ #Sources only built into certain executables
+ #---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+diff -ruN a/AmberTools/src/sebomd/se_etimer.F b/AmberTools/src/sebomd/se_etimer.F
+--- a/AmberTools/src/sebomd/se_etimer.F	2026-10-13 14:02:20.800328080 +0800
++++ b/AmberTools/src/sebomd/se_etimer.F	2026-10-13 14:02:20.800328080 +0800
+@@ -24,7 +24,11 @@
+ #     if (__GNUC__ == 4 && __GNUC_MINOR__ <= 1)
+       tnow = second()
+ #     else
+-      tnow = 0.01*mclock()
++!     SPACK PATCH (Kunpeng/BiSheng adaptation): mclock() is a GNU/PGI-only
++!     intrinsic; classic flang does not provide it (F90-S-0038).  cpu_time
++!     is standard Fortran 95 and returns the same quantity (CPU time in
++!     seconds), so use it instead of 0.01*mclock().
++      call cpu_time(tnow)
+ #     endif
+ #  endif
+ #endif

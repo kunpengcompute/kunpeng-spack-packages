@@ -1,0 +1,8 @@
+--- a/ocaml/Makefile
++++ b/ocaml/Makefile
+@@ -1,4 +1,4 @@
+-.NOPARALLEL:
++.NOTPARALLEL:
+ 
+ # Check if QP_ROOT is defined
+ ifndef QP_ROOT

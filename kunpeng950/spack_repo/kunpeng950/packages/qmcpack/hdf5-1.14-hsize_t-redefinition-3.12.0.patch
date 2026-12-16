@@ -1,0 +1,34 @@
+diff --git a/src/Numerics/HDFNumericAttrib.h b/src/Numerics/HDFNumericAttrib.h
+index ad45eda74..44dfadbdc 100644
+--- a/src/Numerics/HDFNumericAttrib.h
++++ b/src/Numerics/HDFNumericAttrib.h
+@@ -16,6 +16,7 @@
+ #ifndef OHMMS_HDF_NUMERICATTRIBIO_H
+ #define OHMMS_HDF_NUMERICATTRIBIO_H
+ #include "OhmmsData/HDFAttribIO.h"
++#include <climits>
+ #include "OhmmsPETE/OhmmsVector.h"
+ #include "OhmmsPETE/TinyVector.h"
+ #include "OhmmsPETE/OhmmsMatrix.h"
+@@ -58,7 +59,11 @@ struct HDFAttribIO<std::string>: public HDFAttribIOBase {
+   };*/
+ 
+ 
+-/** Specialization for hsize_t */
++/** Specialization for hsize_t.
++ *  On LP64 platforms with HDF5 >= 1.14, hsize_t is uint64_t == unsigned long.
++ *  Skip this specialization to avoid redefinition.
++ */
++#if ULONG_MAX != 0xFFFFFFFFFFFFFFFFUL
+ template<>
+ struct HDFAttribIO<hsize_t> : public HDFAttribIOBase
+ {
+@@ -84,6 +89,8 @@ struct HDFAttribIO<hsize_t> : public HDFAttribIOBase
+   }
+ };
+ 
++#endif // ULONG_MAX != 0xFFFFFFFFFFFFFFFFUL
++
+ template<>
+ struct HDFAttribIO<unsigned long> : public HDFAttribIOBase
+ {

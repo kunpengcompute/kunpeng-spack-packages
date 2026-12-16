@@ -1,0 +1,50 @@
+cpsd() leaves occ1/occ2/smearoccupation uninitialised unless the run uses
+fractional occupations:
+
+    double *occ1, *occ2;                 // only assigned inside if (fractional)
+    int smearoccupation, smeartype;      // only assigned inside if (fractional)
+
+Both are consumed unconditionally afterwards:
+
+  * psi_read(..., &smearoccupation, occ2, ...) dereferences *occupation and,
+    when it is > 0, writes through occ2;
+  * psi_write(..., &smearoccupation, occ1, ...) does
+        if (*occupation > 0) dwrite(6, occ, ne[0]+ne[1]);
+    i.e. it fwrite()s ne[0]+ne[1] doubles through the dangling occ1 pointer.
+
+Whether that block runs depends on whatever garbage the compiler leaves in
+those objects.  gcc/gfortran leaves a non-positive int, so it is skipped and
+the run completes; clang/flang (HPCKit BiSheng) leaves smearoccupation > 0 and
+occ1 = 0x3, so any input with
+
+    vectors output <file>
+
+dies with SIGSEGV inside fwrite() (via the inlined dwrite()) after the psi
+blocks have been written and before the file is closed - the vectors file ends
+up truncated.
+
+Initialising them restores the documented semantics: occupations are only
+written for fractional runs, and that path assigns smearoccupation = 1 itself.
+
+--- a/Nwpw/pspw/cpsd/cpsd.cpp
++++ b/Nwpw/pspw/cpsd/cpsd.cpp
+@@ -55,13 +55,17 @@
+    double cpu1, cpu2, cpu3, cpu4;
+    double E[80], deltae, deltac, deltar, viral, unita[9], en[2];
+    double *psi1, *psi2, *Hpsi, *psi_r;
+-   double *occ1, *occ2;
++   // occ1/occ2 are only allocated for fractional-occupation runs; keep them
++   // null (instead of indeterminate) so the non-fractional paths that hand
++   // them to psi_read()/psi_write() are well defined.
++   double *occ1 = nullptr, *occ2 = nullptr;
+    double *dn;
+    double *hml, *lmbda, *eig, *eig_prev;
+ 
+    // psi smearing block
+    bool fractional;
+-   int smearoccupation, smeartype;
++   // Read by psi_read()/psi_write() before the fractional block sets it.
++   int smearoccupation = 0, smeartype = 0;
+    double smearfermi[2], smearcorrection, smearkT, smearcorrection_old;
+  
+    Control2 control(myparallel.np(), rtdbstring);

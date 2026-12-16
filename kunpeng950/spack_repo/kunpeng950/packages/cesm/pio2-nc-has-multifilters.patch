@@ -1,0 +1,48 @@
+diff --git b/cime/src/externals/pio2/src/clib/pio_nc4.c a/cime/src/externals/pio2/src/clib/pio_nc4.c
+index b616587..b5297d0 100644
+--- b/cime/src/externals/pio2/src/clib/pio_nc4.c
++++ a/cime/src/externals/pio2/src/clib/pio_nc4.c
+@@ -1308,7 +1308,7 @@ PIOc_get_var_chunk_cache(int ncid, int varid, PIO_Offset *sizep, PIO_Offset *nel
+ }
+ /* use this variable in the NETCDF library (introduced in v4.9.0) to determine if the following
+    functions are available */
+-#ifdef NC_HAS_MULTIFILTERS
++#ifdef NC_HAS_PAR_FILTERS
+ /**
+  * Set the variable filter ids
+  *
+@@ -1878,7 +1878,7 @@ PIOc_inq_filter_avail(int ncid, unsigned int id )
+ }
+ // PIO_HAS_PAR_FILTERS
+ #endif 
+-// NC_HAS_MULTIFILTERS
++// NC_HAS_PAR_FILTERS
+ #endif
+ #ifdef NC_HAS_QUANTIZE
+ /**
+diff --git b/cime/src/externals/pio2/src/flib/pio_nf.F90 a/cime/src/externals/pio2/src/flib/pio_nf.F90
+index db08a77..a0a87c7 100644
+--- b/cime/src/externals/pio2/src/flib/pio_nf.F90
++++ a/cime/src/externals/pio2/src/flib/pio_nf.F90
+@@ -140,7 +140,7 @@ module pio_nf
+        pio_def_var_quantize                                 , &
+        pio_inq_var_quantize                                 , &
+ #endif
+-#ifdef NC_HAS_MULTIFILTERS
++#ifdef NC_HAS_PAR_FILTERS
+ #ifdef NC_HAS_BZ
+        pio_inq_var_bzip2                                    , &
+        pio_def_var_bzip2                                    , &
+diff --git b/cime/src/externals/pio2/src/flib/pio_types.F90 a/cime/src/externals/pio2/src/flib/pio_types.F90
+index 7dc88eb..cd484d4 100644
+--- b/cime/src/externals/pio2/src/flib/pio_types.F90
++++ a/cime/src/externals/pio2/src/flib/pio_types.F90
+@@ -162,7 +162,7 @@ module pio_types
+      enumerator :: PIO_QUANTIZE_BITROUND
+   end enum
+ #endif
+-#ifdef NC_HAS_MULTIFILTERS
++#ifdef NC_HAS_PAR_FILTERS
+   enum, bind(c)
+      enumerator :: PIO_FILTER_NONE = 0
+      enumerator :: PIO_FILTER_DEFLATE

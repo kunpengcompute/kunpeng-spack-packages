@@ -1,0 +1,17 @@
+--- a/Source/read.f90
++++ b/Source/read.f90
+@@ -3233,6 +3233,14 @@
+ 
+ ! Allocate arrays to store the species id, mass, volume fractions
+ 
++! HPCKit/BiSheng flang: SETUP_PREDEFINED_SMIX calls DEFINE_MIXTURE twice for
++! the same mixture index; guard the re-allocation (gfortran swallows the
++! double-allocate error through STAT=, flang aborts with
++! "ALLOCATE: array already allocated").
++IF (ALLOCATED(SM%SPEC_ID)) DEALLOCATE(SM%SPEC_ID)
++IF (ALLOCATED(SM%VOLUME_FRACTION)) DEALLOCATE(SM%VOLUME_FRACTION)
++IF (ALLOCATED(SM%MASS_FRACTION)) DEALLOCATE(SM%MASS_FRACTION)
++
+ ALLOCATE (SM%SPEC_ID(N_SPECIES),STAT=IZERO)
+ ALLOCATE (SM%VOLUME_FRACTION(N_SPECIES),STAT=IZERO)
+ ALLOCATE (SM%MASS_FRACTION(N_SPECIES),STAT=IZERO)

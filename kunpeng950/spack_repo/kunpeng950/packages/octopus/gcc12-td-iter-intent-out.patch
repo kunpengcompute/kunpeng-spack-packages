@@ -1,0 +1,20 @@
+--- a/src/td/td.F90
++++ b/src/td/td.F90
+@@ -336,7 +336,7 @@
+     type(states_t),   pointer :: st
+     type(geometry_t), pointer :: geo
+     logical                   :: stopping, cmplxscl
+-    integer                   :: iter, ierr, scsteps
++    integer                   :: iter, ierr, scsteps, iter_tmp
+     real(8)                   :: etime
+     type(profile_t),     save :: prof
+     type(restart_t)           :: restart_load, restart_dump
+@@ -553,7 +553,7 @@
+           call messages_print_stress(stdout, 'Recalculating the ground state.')
+           fromScratch = .false.
+           call ground_state_run(sys, hm, fromScratch)
+-          call states_load(restart_load, st, gr, ierr, iter=iter)
++          call states_load(restart_load, st, gr, ierr, iter=iter_tmp)
+           if (ierr /= 0) then
+             message(1) = "Unable to load TD states."
+             call messages_fatal(1)

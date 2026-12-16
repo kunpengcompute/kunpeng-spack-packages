@@ -1,0 +1,20 @@
+diff --git a/cime/scripts/lib/CIME/provenance.py b/cime/scripts/lib/CIME/provenance.py
+--- a/cime/scripts/lib/CIME/provenance.py
++++ b/cime/scripts/lib/CIME/provenance.py
+@@ -84,8 +84,15 @@
+     srcroot = case.get_value("SRCROOT")
+     manic = os.path.join("manage_externals","checkout_externals")
+     manic_full_path = os.path.join(srcroot, manic)
++    # Spack's cesm package installs an exported source tree -- install_tree()
++    # strips .git -- and manage_externals cannot report revisions there: its
++    # submodule walk fails on entries such as CDEPS' "fox".  That happens
++    # right before BUILD_COMPLETE would be set, so a case.build that produced
++    # a perfectly good cesm.exe would still exit non-zero.  Only ask for the
++    # externals status when SRCROOT actually is a checkout.
++    is_checkout = os.path.isdir(os.path.join(srcroot, ".git"))
+     out = None
+-    if os.path.exists(manic_full_path):
++    if os.path.exists(manic_full_path) and is_checkout:
+         args = " --status --verbose --no-logging"
+         stat, out, err = run_cmd(manic_full_path + args, from_dir=srcroot)
+         errmsg = """Error gathering provenance information from manage_externals.

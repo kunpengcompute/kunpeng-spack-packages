@@ -1,0 +1,13 @@
+diff --git a/src/utils/cam_grid_support.F90 b/src/utils/cam_grid_support.F90
+index 4e6ebf6e..e1b6527f 100644
+--- a/components/cam/src/utils/cam_grid_support.F90
++++ b/components/cam/src/utils/cam_grid_support.F90
+@@ -2,7 +2,7 @@ module cam_grid_support
+   use shr_kind_mod,        only: r8=>shr_kind_r8, r4=>shr_kind_r4, max_chars=>shr_kind_cl
+   use shr_kind_mod,        only: i8=>shr_kind_i8, i4=>shr_kind_i4
+   use shr_sys_mod,         only: shr_sys_flush
+-  use pio,                 only: iMap=>PIO_OFFSET_KIND, var_desc_t
++  use pio,                 only: iMap=>PIO_OFFSET_KIND, var_desc_t, file_desc_t
+   use cam_abortutils,      only: endrun
+   use cam_logfile,         only: iulog
+   use spmd_utils,          only: masterproc

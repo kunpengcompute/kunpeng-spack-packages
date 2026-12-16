@@ -1,0 +1,20 @@
+--- a/src/specfem3D/prepare_optimized_arrays.F90
++++ b/src/specfem3D/prepare_optimized_arrays.F90
+@@ -719,7 +719,7 @@
+ !$OMP PARALLEL &
+ !$OMP DEFAULT(NONE) &
+ !$OMP SHARED(displ,veloc,accel,deltat) &
+-!$OMP FIRSTPRIVATE(NGLOB) &
++!$OMP SHARED(NGLOB) &
+ !$OMP PRIVATE(i)
+ !$OMP DO
+       do i = 1,NGLOB * NDIM
+@@ -742,7 +742,7 @@
+ !$OMP PARALLEL &
+ !$OMP DEFAULT(NONE) &
+ !$OMP SHARED(displ,veloc,accel,deltat) &
+-!$OMP FIRSTPRIVATE(NGLOB) &
++!$OMP SHARED(NGLOB) &
+ !$OMP PRIVATE(i)
+ !$OMP DO
+       do i = 1,NGLOB

@@ -1,0 +1,45 @@
+Upstream PWDFT cannot be configured on Linux/aarch64 and silently loses the
+optimisation flags it thinks it sets:
+
+* "set(CMAKE_BUILD_TYPE release)" uses the invalid lowercase CMake build type,
+  so every CMAKE_<LANG>_FLAGS_RELEASE assignment below it (the GNU Fortran
+  release flags in particular) is ignored.
+* CMAKE_SYSTEM_PROCESSOR is "aarch64" on Linux - only macOS reports "arm64" -
+  so aarch64 builds fell into the x86-64 else() branch and picked up
+  "-mfpmath=sse".
+* "-m64" is x86-64 only and gfortran on aarch64 aborts with
+  "unrecognized command-line option '-m64'".  It is the default on x86-64
+  anyway, so it is removed from both branches, together with "-mfpmath=sse".
+
+--- a/Nwpw/CMakeLists.txt
++++ b/Nwpw/CMakeLists.txt
+@@ -20,7 +20,12 @@
+ include(CheckFortranCompilerFlag)
+ 
+ #set default CMAKE_BUILD_TYPE
+-set(CMAKE_BUILD_TYPE release)
++# NOTE: "release" is not a valid CMake build type (they are case sensitive),
++# which silently disabled every CMAKE_<LANG>_FLAGS_RELEASE assignment below.
++# Let a command line -DCMAKE_BUILD_TYPE win and default to Release.
++if(NOT CMAKE_BUILD_TYPE)
++   set(CMAKE_BUILD_TYPE Release)
++endif()
+ 
+ 
+ 
+@@ -153,10 +158,12 @@
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} -O3")
+ 
+    message( STATUS "Architecture: ${CMAKE_SYSTEM_PROCESSOR}" )
+-   if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "arm64")
+-      set(CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS} -m64 -ffast-math  -fopenmp -Wuninitialized -fno-aggressive-loop-optimizations -std=legacy -fno-tree-dominator-opts  -Wuninitialized -fno-aggressive-loop-optimizations -O3  -fno-tree-dominator-opts  -ffast-math  -fprefetch-loop-arrays  -ftree-vectorize    -mtune=native" CACHE STRING "" FORCE)
++   # Linux/aarch64 reports "aarch64" (only macOS reports "arm64"), so the
++   # upstream test sent aarch64 builds into the x86-64 branch below.
++   if (${CMAKE_SYSTEM_PROCESSOR} MATCHES "arm64|aarch64")
++      set(CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS} -ffast-math  -fopenmp -Wuninitialized -fno-aggressive-loop-optimizations -std=legacy -fno-tree-dominator-opts  -Wuninitialized -fno-aggressive-loop-optimizations -O3  -fno-tree-dominator-opts  -ffast-math  -fprefetch-loop-arrays  -ftree-vectorize    -mtune=native" CACHE STRING "" FORCE)
+    else()
+-      set(CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS} -m64 -ffast-math  -Wuninitialized -fno-aggressive-loop-optimizations -std=legacy -fopenmp -fno-tree-dominator-opts  -Wuninitialized -fno-aggressive-loop-optimizations -O3  -mfpmath=sse  -fno-tree-dominator-opts  -ffast-math  -fprefetch-loop-arrays  -ftree-vectorize    -mtune=native" CACHE STRING "" FORCE)
++      set(CMAKE_Fortran_FLAGS_RELEASE "${CMAKE_Fortran_FLAGS} -ffast-math  -Wuninitialized -fno-aggressive-loop-optimizations -std=legacy -fopenmp -fno-tree-dominator-opts  -Wuninitialized -fno-aggressive-loop-optimizations -O3  -fno-tree-dominator-opts  -ffast-math  -fprefetch-loop-arrays  -ftree-vectorize    -mtune=native" CACHE STRING "" FORCE)
+    endif()
+    message( STATUS "Fortran flag release: ${CMAKE_Fortran_FLAGS_RELEASE}" )
+ 

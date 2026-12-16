@@ -1,0 +1,18 @@
+--- a/phys/module_radiation_driver.F	2026-12-01 11:29:24.277787500 +0800
++++ b/phys/module_radiation_driver.F	2026-12-01 11:29:24.273787500 +0800
+@@ -1232,6 +1232,7 @@
+ 
+ !     Interpolating climatological ozone and aerosol to model time and levels
+ !     Adapted from camrad code
++!$OMP CRITICAL (OZN_AER_INTERP)
+      IF ( o3input .EQ. 2 ) THEN
+ !       ! Find the current month (adapted from Cavallo)
+ !       CALL cam_time_interp( ozmixm, pin, levsiz, date_str, &
+@@ -1265,6 +1266,7 @@
+                               its , ite , jts , jte , kts , kte )
+      ENDIF
+      ENDIF
++!$OMP END CRITICAL (OZN_AER_INTERP)
+ 
+      !Modify CLDFRA and QC for kfcupscheme cumulus scheme
+      if(present(cldfra_cup)) then

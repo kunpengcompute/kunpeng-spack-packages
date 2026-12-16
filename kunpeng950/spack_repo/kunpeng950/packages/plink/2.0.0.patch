@@ -1,0 +1,188 @@
+--- a/1.9/Makefile	2026-05-04 15:04:47.000000000 +0800
++++ b/1.9/Makefile	2026-07-28 07:48:04.633817810 +0800
+@@ -29,15 +29,18 @@
+ # Allow these to be overridden by make arguments or env variables, so people
+ # don't have to edit the Makefile to build in a different environment.
+ BIN ?=		plink
+-CC ?=		gcc
+-CXX ?=		g++
++CC ?=		clang
++CXX ?=		clang++
+ CFLAGS ?=	-Wall -O2 -g -I../2.0/simde "-I../zlib-"$(ZLIB_VER)
+ CXXFLAGS ?=	-Wall -O2 -g -I../2.0/simde "-I../zlib-"$(ZLIB_VER)
+ MACFLAGS ?=	-DACCELERATE_NEW_LAPACK
+-CXEXTRA ?=	-DSTABLE_BUILD
++CXEXTRA ?=	-Wno-pointer-sign -Wno-incompatible-pointer-types -Wno-int-conversion \
++		-Wno-format -Wno-implicit-function-declaration \
++		-D__ARM_FEATURE_ATOMICS=0 \
++		-D_GNU_SOURCE -D_XOPEN_SOURCE=700 -D_DEFAULT_SOURCE
+ 
+ PREFIX ?=	/usr/local
+-DESTDIR ?=	.
++DESTDIR ?= 
+ INSTALL ?=	install
+ STRIP ?=	strip
+ 
+@@ -87,7 +90,7 @@
+ 	$(CXX) $(OBJS) $(LDFLAGS_EXTRA) $(BLASFLAGS) $(LDFLAGS) $(ZLIB) -o $@
+ 
+ plinkw: $(OBJS)
+-	gfortran -O2 $(OBJS) $(LDFLAGS_EXTRA) -Wl,-Bstatic $(BLASFLAGS) $(LDFLAGS) $(ZLIB) -o $@
++	flang -O2 $(OBJS) $(LDFLAGS_EXTRA) -Wl,-Bstatic $(BLASFLAGS) $(LDFLAGS) $(ZLIB) -o $@
+ 
+ install:
+ 	$(INSTALL) -d $(DESTDIR)$(PREFIX)/bin
+--- a/1.9/bgzf.h	2026-05-04 15:04:47.000000000 +0800
++++ b/1.9/bgzf.h	2026-07-28 07:51:43.933817810 +0800
+@@ -188,7 +188,7 @@
+      * @param whence must be SEEK_SET
+      * @return       0 on success and -1 on error
+      */
+-    int64_t bgzf_seek(BGZF *fp, int64_t pos, int whence);
++    long bgzf_seek(BGZF *fp, long pos, int whence);
+ 
+     /**
+      * Check if the BGZF end-of-file (EOF) marker is present
+--- a/1.9/bgzf.c	2026-05-04 15:04:47.000000000 +0800
++++ b/1.9/bgzf.c	2026-07-28 07:52:15.725817810 +0800
+@@ -852,7 +852,7 @@
+     return (memcmp("\037\213\010\4\0\0\0\0\0\377\6\0\102\103\2\0\033\0\3\0\0\0\0\0\0\0\0\0", buf, 28) == 0)? 1 : 0;
+ }
+ 
+-int64_t bgzf_seek(BGZF* fp, int64_t pos, int where)
++long bgzf_seek(BGZF* fp, long pos, int where)
+ {
+     int block_offset;
+     int64_t block_address;
+--- a/1.9/Rconnection.cc	2026-05-04 15:04:47.000000000 +0800
++++ b/1.9/Rconnection.cc	2026-07-28 08:01:39.557817810 +0800
+@@ -607,7 +607,7 @@
+ 
+     if (family==AF_INET) {
+         memset(&sai,0,sizeof(sai));
+-        build_sin(&sai,host,port);
++//        build_sin(&sai,host,port);
+     } else {
+ #ifdef unix
+         memset(&sau,0,sizeof(sau));
+--- a/2.0/Makefile	2026-05-04 15:04:47.000000000 +0800
++++ b/2.0/Makefile	2026-07-28 08:04:48.565817810 +0800
+@@ -15,8 +15,8 @@
+ 
+ # Respect the environment:
+ # Use defaults below only if not set in env or make arguments
+-CC		?= gcc
+-CXX		?= g++
++CC		?= clang
++CXX		?= clang++
+ CFLAGS		?= -O3
+ CXXFLAGS	?= -O2
+ ZLIB		?= -lz
+@@ -39,7 +39,7 @@
+ 
+ # Installation defaults
+ MKDIR		?= mkdir
+-INSTALL		?= install
++DESTDIR ?= 
+ STRIP_CMD	?= strip
+ PREFIX		?= /usr/local
+ DESTDIR		?= .
+--- a/1.9/plink_matrix.h	2026-05-04 15:04:47.000000000 +0800
++++ b/1.9/plink_matrix.h	2026-07-28 11:05:27.169817810 +0800
+@@ -114,38 +114,38 @@
+ #        define MKL_LP64
+ #        ifdef DYNAMIC_MKL
+ #          include <mkl_service.h>  // IWYU pragma: export
+-#          include <mkl_cblas.h>  // IWYU pragma: export
++#          include <mkl_kblas.h>  // IWYU pragma: export
+ #          include <mkl_lapack.h>  // IWYU pragma: export
+ #        else
+ #          include "mkl_service.h"  // IWYU pragma: export
+-#          include "mkl_cblas.h"  // IWYU pragma: export
++#          include "mkl_kblas.h"  // IWYU pragma: export
+ #          include "mkl_lapack.h"  // IWYU pragma: export
+ #        endif
+ #      else
+ #        ifdef USE_CBLAS_XGEMM
+-#          include <cblas.h>  // IWYU pragma: export
++#          include <kblas.h>  // IWYU pragma: export
+ #        else
+   // ARGH
+-  // cmake on Ubuntu 14 seems to require use of cblas_f77.h instead of cblas.h.
++  // cmake on Ubuntu 14 seems to require use of cblas_f77.h instead of kblas.h.
+   // Conversely, cblas_f77.h does not seem to be available on the Scientific
+   // Linux ATLAS/LAPACK install, and right now that's my only option for
+   // producing 32-bit static builds...
+-  // So.  Default include is cblas.h.  To play well with cmake + Ubuntu 14 and
++  // So.  Default include is kblas.h.  To play well with cmake + Ubuntu 14 and
+   // 16 simultaneously, there is a CBLAS_F77_ON_OLD_GCC mode which picks
+-  // cblas_f77.h on Ubuntu 14 and cblas.h on 16.
++  // cblas_f77.h on Ubuntu 14 and kblas.h on 16.
+   // (...er, don't really need to keep this in 2025, but I guess I won't
+   // actually delete it unless it gets in the way of something else I want to
+   // do.)
+ #          ifdef FORCE_CBLAS_F77
+ #            include <cblas_f77.h>  // IWYU pragma: export
+ #          elif !defined(CBLAS_F77_ON_OLD_GCC)
+-#            include <cblas.h>  // IWYU pragma: export
++#            include <kblas.h>  // IWYU pragma: export
+ #          else
+ #            if (__GNUC__ <= 4)
+ #              include <cblas_f77.h>  // IWYU pragma: export
+ #            else
+-#              if __has_include(<cblas.h>)
+-#                include <cblas.h>  // IWYU pragma: export
++#              if __has_include(<kblas.h>)
++#                include <kblas.h>  // IWYU pragma: export
+ #              else
+ #                include <cblas_f77.h>  // IWYU pragma: export
+ #              endif
+--- a/2.0/plink2_matrix.h	2026-05-04 15:04:47.000000000 +0800
++++ b/2.0/plink2_matrix.h	2026-07-28 11:05:46.221817810 +0800
+@@ -105,14 +105,14 @@
+ #    endif
+ #    ifdef DYNAMIC_MKL
+ #      include <mkl_service.h>  // IWYU pragma: export
+-#      include <mkl_cblas.h>  // IWYU pragma: export
++#      include <mkl_kblas.h>  // IWYU pragma: export
+ #      include <mkl_lapack.h>  // IWYU pragma: export
+ #    else
+ // If this isn't initially found, use the compiler's -I option to specify the
+ // appropriate include-file directory.  As of this writing, it is expected to
+ // be something like /opt/intel/oneapi/mkl/<version>/include .
+ #      include "mkl_service.h"  // IWYU pragma: export
+-#      include "mkl_cblas.h"  // IWYU pragma: export
++#      include "mkl_kblas.h"  // IWYU pragma: export
+ #      include "mkl_lapack.h"  // IWYU pragma: export
+ #    endif
+ #    define USE_MTBLAS
+@@ -130,7 +130,7 @@
+ // only subcase that seems to need this; win32 requires it *not* be here
+ extern "C" {
+ #    endif
+-#    include <cblas.h>  // IWYU pragma: export
++#    include <kblas.h>  // IWYU pragma: export
+ #    include <lapacke.h>  // IWYU pragma: export
+ #    if defined(__cplusplus) && !defined(__LP64__) && !defined(_WIN32)
+ }  // extern "C"
+--- a/1.9/Makefile	2026-07-28 14:40:46.673817810 +0800
++++ b/1.9/Makefile	2026-07-28 15:00:27.069817810 +0800
+@@ -110,7 +110,7 @@
+ # includes a C++ header and exposed functions will need to be declared with
+ # extern "C".
+ %.o: %.c
+-	$(CXX) -c $(CFLAGS) $< -o $@
++	$(CC) -c $(CFLAGS) $< -o $@
+ 
+ %.o: %.cc
+ 	$(CXX) -x c++ -c $(CXXFLAGS) $< -o $@
+--- a/2.0/Makefile	2026-07-28 16:15:40.805817810 +0800
++++ b/2.0/Makefile	2026-07-28 16:28:10.301817810 +0800
+@@ -39,6 +39,7 @@
+ 
+ # Installation defaults
+ MKDIR		?= mkdir
++INSTALL = install
+ DESTDIR ?= 
+ STRIP_CMD	?= strip
+ PREFIX		?= /usr/local

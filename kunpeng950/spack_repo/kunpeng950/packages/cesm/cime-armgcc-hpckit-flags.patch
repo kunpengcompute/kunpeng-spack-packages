@@ -1,0 +1,49 @@
+diff --git a/config/cesm/machines/config_compilers.xml b/config/cesm/machines/config_compilers.xml
+index 47886c6e2..96477b75f 100644
+--- a/cime/config/cesm/machines/config_compilers.xml
++++ b/cime/config/cesm/machines/config_compilers.xml
+@@ -108,7 +108,12 @@ using a fortran linker.
+   </CFLAGS>
+   <CPPDEFS>
+     <!-- http://gcc.gnu.org/onlinedocs/gfortran/ -->
+-    <append> -DFORTRANUNDERSCORE -DNO_R16 -DCPRGNU</append>
++    <!-- -DCPRGNU selects the gfortran code paths: shr_sys_mod.F90 strips the
++         external system/chdir declarations when it is defined (gfortran
++         provides them as built-ins).  classic Flang (LLVM/%llvm builds)
++         needs those declarations, so the cesm spack package injects
++         -DCPRFLANG instead via CESM_CPPDEFS. -->
++    <append> -DFORTRANUNDERSCORE -DNO_R16 $ENV{CESM_CPPDEFS}</append>
+   </CPPDEFS>
+   <CXX_LINKER>FORTRAN</CXX_LINKER>
+   <FC_AUTO_R8>
+@@ -117,7 +122,7 @@ using a fortran linker.
+   <FFLAGS>
+     <!-- -ffree-line-length-none and -ffixed-line-length-none need to be in FFLAGS rather than in FIXEDFLAGS/FREEFLAGS
+        so that these are passed to cmake builds (cmake builds don't use FIXEDFLAGS and FREEFLAGS). -->
+-    <base>  -fconvert=big-endian -ffree-line-length-none -ffixed-line-length-none </base>
++    <base> $ENV{CESM_GNU_FFLAGS} -fconvert=big-endian -ffree-line-length-none -ffixed-line-length-none </base>
+     <append compile_threaded="TRUE"> -fopenmp </append>
+     <!-- Ideally, we would also have 'invalid' in the ffpe-trap list. But at
+          least with some versions of gfortran (confirmed with 5.4.0, 6.3.0 and
+@@ -139,14 +144,18 @@ using a fortran linker.
+   <HAS_F2008_CONTIGUOUS>FALSE</HAS_F2008_CONTIGUOUS>
+   <LDFLAGS>
+     <append compile_threaded="TRUE"> -fopenmp </append>
++    <append> -L$ENV{KML_LAPACK_DIR} -L$ENV{KML_BLAS_DIR} -L$ENV{KML_NOARCH_DIR} -lkblas -lklapack_full </append>
+   </LDFLAGS>
+-  <MPICC> mpicc  </MPICC>
+-  <MPICXX> mpicxx </MPICXX>
+-  <MPIFC> mpif90 </MPIFC>
++  <MPICC> $ENV{CESM_MPICC} </MPICC>
++  <MPICXX> $ENV{CESM_MPICXX} </MPICXX>
++  <MPIFC> $ENV{CESM_MPIFC} </MPIFC>
+   <SCC> gcc </SCC>
+   <SCXX> g++ </SCXX>
+   <SFC> gfortran </SFC>
+   <SUPPORTS_CXX>TRUE</SUPPORTS_CXX>
++  <!-- into the Macros.make NETCDF_C_PATH/NETCDF_FORTRAN_PATH variables. -->
++  <NETCDF_C_PATH>$ENV{NETCDF_C_ROOT}</NETCDF_C_PATH>
++  <NETCDF_FORTRAN_PATH>$ENV{NETCDF_FORTRAN_ROOT}</NETCDF_FORTRAN_PATH>
+ </compiler>
+ 
+ 

@@ -1,0 +1,10 @@
+--- a/src/Message/CMakeLists.txt	2026-09-01 13:38:19.691961290 +0800
++++ b/src/Message/CMakeLists.txt	2026-09-01 13:38:19.695961290 +0800
+@@ -25,5 +25,7 @@
+ ENDIF()
+ 
+ 
++IF(BUILD_UNIT_TESTS)
+ ADD_LIBRARY(catch_main catch_main.cpp)
+ TARGET_LINK_LIBRARIES(catch_main message)
++ENDIF(BUILD_UNIT_TESTS)

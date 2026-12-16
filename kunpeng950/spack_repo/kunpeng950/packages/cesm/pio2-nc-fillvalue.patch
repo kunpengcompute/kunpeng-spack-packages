@@ -1,0 +1,22 @@
+diff --git a/cime/src/externals/pio2/src/clib/pio_nc.c b/cime/src/externals/pio2/src/clib/pio_nc.c
+index 2808e45..32cab75 100644
+--- a/cime/src/externals/pio2/src/clib/pio_nc.c
++++ b/cime/src/externals/pio2/src/clib/pio_nc.c
+@@ -2430,7 +2430,7 @@ PIOc_def_var_fill(int ncid, int varid, int fill_mode, const void *fill_valuep)
+             {
+                 ierr = nc_set_fill(file->fh, NC_FILL, NULL);
+                 if (!ierr)
+-                    ierr = nc_put_att(file->fh, varid, _FillValue, xtype, 1, fill_valuep);
++                    ierr = nc_put_att(file->fh, varid, NC_FillValue, xtype, 1, fill_valuep);
+             }
+         }
+         else
+@@ -2574,7 +2574,7 @@ PIOc_inq_var_fill(int ncid, int varid, int *no_fill, void *fill_valuep)
+ 
+             if (!ierr && fill_valuep)
+             {
+-                ierr = nc_get_att(file->fh, varid, _FillValue, fill_valuep);
++                ierr = nc_get_att(file->fh, varid, NC_FillValue, fill_valuep);
+                 if (ierr == NC_ENOTATT)
+                 {
+                     char char_fill_value = NC_FILL_CHAR;

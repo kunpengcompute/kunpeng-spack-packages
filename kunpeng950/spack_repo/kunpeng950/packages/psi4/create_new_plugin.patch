@@ -1,0 +1,10 @@
+--- a/psi4/src/create_new_plugin.cc	2019-05-15 23:05:49.000000000 +0800
++++ b/psi4/src/create_new_plugin.cc	2026-07-09 12:09:53.395775320 +0800
+@@ -33,6 +33,7 @@
+ #include <sstream>
+ #include <string>
+ 
++#include <iterator>
+ #include "psi4/psi4-dec.h"
+ 
+ #include "psi4/libfilesystem/path.h"

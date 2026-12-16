@@ -1,0 +1,36 @@
+diff --git a/src/utils/cam_grid_support.F90 b/src/utils/cam_grid_support.F90
+index 4e6ebf6e..c59b8268 100644
+--- a/components/cam/src/utils/cam_grid_support.F90
++++ b/components/cam/src/utils/cam_grid_support.F90
+@@ -268,8 +268,7 @@ module cam_grid_support
+   !     (fails on 12.1.0.233 on Frankfurt, passes on 13.0.1.117 on Yellowstone)
+   abstract interface
+     subroutine write_cam_grid_attr(attr, File)
+-      use pio, only: file_desc_t
+-      import      :: cam_grid_attribute_t
++       import :: cam_grid_attribute_t, file_desc_t
+       ! Dummy arguments
+       class(cam_grid_attribute_t), intent(inout) :: attr
+       type(file_desc_t),           intent(inout) :: File ! PIO file Handle
+@@ -279,7 +278,7 @@ module cam_grid_support
+   ! Abstract interface for print_attr procedure of cam_grid_attribute_t class
+   abstract interface
+     subroutine print_attr_spec(this)
+-      import      :: cam_grid_attribute_t
++       import :: cam_grid_attribute_t
+       ! Dummy arguments
+       class(cam_grid_attribute_t), intent(in)    :: this
+     end subroutine print_attr_spec
+diff --git a/src/utils/linear_1d_operators.F90 b/src/utils/linear_1d_operators.F90
+index f0b6211d..e7ce7415 100644
+--- a/components/cam/src/utils/linear_1d_operators.F90
++++ b/components/cam/src/utils/linear_1d_operators.F90
+@@ -180,7 +180,7 @@ end type BoundaryType
+ 
+ abstract interface
+    subroutine deriv_seed(del_minus, del_plus, sub, spr)
+-     import :: r8
++       import :: r8
+      real(r8), USE_CONTIGUOUS intent(in) :: del_minus(:)
+      real(r8), USE_CONTIGUOUS intent(in) :: del_plus(:)
+      real(r8), USE_CONTIGUOUS intent(out) :: sub(:)

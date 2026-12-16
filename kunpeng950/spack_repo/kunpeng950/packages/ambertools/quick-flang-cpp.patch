@@ -1,0 +1,21 @@
+--- a/AmberTools/src/quick/CMakeLists.txt
++++ b/AmberTools/src/quick/CMakeLists.txt
+@@ -51,7 +51,17 @@
+ 
+ option(WARNINGS "Enable warnings." FALSE)
+ 
+-set(CMAKE_Fortran_FLAGS "")
++if("${CMAKE_Fortran_COMPILER_ID}" MATCHES "Flang")
++    # classic flang (e.g. BiSheng flang) preprocesses Fortran sources only
++    # when -cpp is passed explicitly; the bundled libxc sources contain
++    # #ifdef directives (libxc_funcs.f90) and fail with F90-S-0021
++    # ("label field of continuation line is not blank") otherwise.  GNU,
++    # Intel and PGI branches below add their preprocessor flag on their
++    # own, the generic/MANUAL path has none.
++    set(CMAKE_Fortran_FLAGS "-cpp")
++else()
++    set(CMAKE_Fortran_FLAGS "")
++endif()
+ set(CMAKE_C_FLAGS "")
+ set(CMAKE_CXX_FLAGS "")
+ 

@@ -1,0 +1,21 @@
+diff --git a/components/cism/source_glc/history_tape_base.F90 b/components/cism/source_glc/history_tape_base.F90
+--- a/components/cism/source_glc/history_tape_base.F90
++++ b/components/cism/source_glc/history_tape_base.F90
+@@ -3,6 +3,7 @@
+   ! This module defines an abstract base class to implement a single history tape.
+ 
+   use shr_kind_mod, only : CXX => SHR_KIND_CXX
++  use esmf, only : ESMF_Clock
+ 
+   implicit none
+   private
+@@ -44,8 +45,7 @@
+   abstract interface
+      
+      logical function is_time_to_write_hist_interface(this, EClock)
+-       use esmf, only : ESMF_Clock
+-       import :: history_tape_base_type
++       import :: history_tape_base_type, ESMF_Clock
+ 
+        class(history_tape_base_type), intent(in) :: this
+        type(ESMF_Clock), intent(in) :: EClock

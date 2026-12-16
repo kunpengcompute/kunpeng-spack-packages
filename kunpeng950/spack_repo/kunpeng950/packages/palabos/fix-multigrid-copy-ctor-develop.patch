@@ -1,0 +1,12 @@
+--- a/src/multiGrid/multiGridParameterManager.hh
++++ b/src/multiGrid/multiGridParameterManager.hh
+@@ -49,7 +49,7 @@
+ template <typename T>
+ RefinementParameters<T>::RefinementParameters(RefinementParameters<T> const &rhs) :
+     levelNumber(rhs.levelNumber),
+     referenceLevel(rhs.referenceLevel),
+-    originalParameters(rhs.parameters)
++    originalParameters(rhs.originalParameters)
+ { }
+ 
+ template <typename T>

@@ -1,0 +1,13 @@
+diff --git a/cps_pp/src/util/dirac_op/d_op_wilson/noarch/wilson_dslash.C b/cps_pp/src/util/dirac_op/d_op_wilson/noarch/wilson_dslash.C
+index 5200ddb..5a9da57 100644
+--- a/cps_pp/src/util/dirac_op/d_op_wilson/noarch/wilson_dslash.C
++++ b/cps_pp/src/util/dirac_op/d_op_wilson/noarch/wilson_dslash.C
+@@ -513,7 +513,7 @@ static void UmuTimes(Float *into, Float *u, Float *psi, const int &mu, const int
+ 
+ //not correct because of non spin projection, but relevant for comparison
+ 	DiracOp::CGflops += 1320*vol;
+-
++}
+ 
+ CPS_END_NAMESPACE
+ #else //USE_QMP

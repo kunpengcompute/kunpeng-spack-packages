@@ -1,0 +1,22 @@
+--- a/Src/m_mixing.F90	2021-01-27 19:36:19.000000000 +0800
++++ b/Src/m_mixing.F90	2026-09-10 10:35:36.972271090 +0800
+@@ -1744,12 +1744,13 @@
+       case ( 0 ) ! Varying weight
+          
+          dnorm = 0._dp
+-!$OMP parallel do default(shared), private(i), &
+-!$OMP& reduction(max:dnorm)
+-         do i = 1 , n
+-            dnorm = max( dnorm, abs(F(i)) )
+-         end do
+-!$OMP end parallel do
++!$OMP parallel default(shared), private(i), reduction(max:dnorm)
++!$OMP do
++do i = 1 , n
++   dnorm = max( dnorm, abs(F(i)) )
++end do
++!$OMP end do
++!$OMP end parallel
+ #ifdef MPI
+          call MPI_AllReduce(dnorm, dtmp, 1, &
+               MPI_Double_Precision, MPI_Max, &

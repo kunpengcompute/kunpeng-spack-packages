@@ -1,0 +1,10 @@
+Capped alanine dipeptide vacuum minimization (smoke test)
+ &cntrl
+  imin   = 1,
+  maxcyc = 200,
+  ncyc   = 100,
+  ntb    = 0,
+  igb    = 0,
+  cut    = 999.0,
+  ntpr   = 20,
+ /

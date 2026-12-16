@@ -1,0 +1,157 @@
+diff --git a/src/Utilities/TimerManager.cpp b/src/Utilities/TimerManager.cpp
+index 5eae0b2db..f9d015e07 100644
+--- a/src/Utilities/TimerManager.cpp
++++ b/src/Utilities/TimerManager.cpp
+@@ -42,24 +42,24 @@ void TimerManager<TIMER>::initializeTimer(TIMER& t)
+     app_log() << "Warning: Timer name (" << t.get_name() << ") should not contain the character "
+               << TIMER_STACK_SEPARATOR << std::endl;
+ 
+-  if (timer_name_to_id.find(t.get_name()) == timer_name_to_id.end())
++  if (this->timer_name_to_id.find(t.get_name()) == this->timer_name_to_id.end())
+   {
+-    t.set_id(max_timer_id);
+-    timer_id_name[t.get_id()]      = t.get_name();
+-    timer_name_to_id[t.get_name()] = t.get_id();
+-    if (max_timer_id >= std::numeric_limits<timer_id_t>::max())
++    t.set_id(this->max_timer_id);
++    this->timer_id_name[t.get_id()]      = t.get_name();
++    this->timer_name_to_id[t.get_name()] = t.get_id();
++    if (this->max_timer_id >= std::numeric_limits<timer_id_t>::max())
+     {
+-      max_timers_exceeded = true;
++      this->max_timers_exceeded = true;
+       app_log() << "Number of timers exceeds limit (" << static_cast<int>(std::numeric_limits<timer_id_t>::max())
+                 << ").   Adjust timer_id_t in NewTimer.h and recompile." << std::endl;
+     }
+     else
+-      max_timer_id++;
++      this->max_timer_id++;
+   }
+   else
+-    t.set_id(timer_name_to_id[t.get_name()]);
++    t.set_id(this->timer_name_to_id[t.get_name()]);
+ 
+-  t.set_active_by_timer_threshold(timer_threshold);
++  t.set_active_by_timer_threshold(this->timer_threshold);
+ }
+ 
+ template<class TIMER>
+@@ -67,9 +67,9 @@ TIMER* TimerManager<TIMER>::createTimer(const std::string& myname, timer_levels
+ {
+   TIMER* t = nullptr;
+   {
+-    const std::lock_guard<std::mutex> lock(timer_list_lock_);
+-    TimerList.push_back(std::make_unique<TIMER>(myname, this, mytimer));
+-    t = TimerList.back().get();
++    const std::lock_guard<std::mutex> lock(this->timer_list_lock_);
++    this->TimerList.push_back(std::make_unique<TIMER>(myname, this, mytimer));
++    t = this->TimerList.back().get();
+     initializeTimer(*t);
+   }
+   return t;
+@@ -88,7 +88,7 @@ void TimerManager<TIMER>::push_timer(TIMER* t)
+     throw std::runtime_error("TimerManager push_timer error!");
+   }
+   else
+-    CurrentTimerStack.push_back(t);
++    this->CurrentTimerStack.push_back(t);
+ }
+ 
+ template<class TIMER>
+@@ -108,22 +108,22 @@ void TimerManager<TIMER>::pop_timer(TIMER* t)
+     throw std::runtime_error("TimerManager pop_timer error!");
+   }
+   else
+-    CurrentTimerStack.pop_back();
++    this->CurrentTimerStack.pop_back();
+ }
+ 
+ template<class TIMER>
+ void TimerManager<TIMER>::reset()
+ {
+-  for (int i = 0; i < TimerList.size(); i++)
+-    TimerList[i]->reset();
++  for (int i = 0; i < this->TimerList.size(); i++)
++    this->TimerList[i]->reset();
+ }
+ 
+ template<class TIMER>
+ void TimerManager<TIMER>::set_timer_threshold(const timer_levels threshold)
+ {
+-  timer_threshold = threshold;
+-  for (int i = 0; i < TimerList.size(); i++)
+-    TimerList[i]->set_active_by_timer_threshold(timer_threshold);
++  this->timer_threshold = threshold;
++  for (int i = 0; i < this->TimerList.size(); i++)
++    this->TimerList[i]->set_active_by_timer_threshold(this->timer_threshold);
+ }
+ 
+ template<class TIMER>
+@@ -134,7 +134,7 @@ void TimerManager<TIMER>::set_timer_threshold(const std::string& threshold)
+     set_timer_threshold(static_cast<timer_levels>(std::distance(timer_level_names.begin(), it)));
+   else
+   {
+-    std::cerr << "Unknown timer level: " << threshold << " , current level: " << timer_level_names[timer_threshold]
++    std::cerr << "Unknown timer level: " << threshold << " , current level: " << timer_level_names[this->timer_threshold]
+               << std::endl;
+   }
+ }
+@@ -142,16 +142,16 @@ void TimerManager<TIMER>::set_timer_threshold(const std::string& threshold)
+ template<class TIMER>
+ std::string TimerManager<TIMER>::get_timer_threshold_string() const
+ {
+-  return timer_level_names[timer_threshold];
++  return timer_level_names[this->timer_threshold];
+ }
+ 
+ 
+ template<class TIMER>
+ void TimerManager<TIMER>::collate_flat_profile(Communicate* comm, FlatProfileData& p)
+ {
+-  for (int i = 0; i < TimerList.size(); ++i)
++  for (int i = 0; i < this->TimerList.size(); ++i)
+   {
+-    TIMER& timer = *TimerList[i];
++    TIMER& timer = *this->TimerList[i];
+     nameList_t::iterator it(p.nameList.find(timer.get_name()));
+     if (it == p.nameList.end())
+     {
+@@ -212,7 +212,7 @@ void TimerManager<TIMER>::get_stack_name_from_id(const StackKey& key, std::strin
+ {
+   for (int i = 0; i < StackKey::max_level; i++)
+   {
+-    std::string& timer_name = timer_id_name[key.get_id(i)];
++    std::string& timer_name = this->timer_id_name[key.get_id(i)];
+     if (key.get_id(i) == 0)
+       break;
+     if (i > 0)
+@@ -232,9 +232,9 @@ void TimerManager<TIMER>::collate_stack_profile(Communicate* comm, StackProfileD
+   // The order in which sibling timers are encountered in the code is not
+   // preserved. They will be ordered alphabetically instead.
+   std::map<std::string, ProfileData> all_stacks;
+-  for (int i = 0; i < TimerList.size(); ++i)
++  for (int i = 0; i < this->TimerList.size(); ++i)
+   {
+-    TIMER& timer                                     = *TimerList[i];
++    TIMER& timer                                     = *this->TimerList[i];
+     std::map<StackKey, double>::iterator stack_id_it = timer.get_per_stack_total_time().begin();
+     for (; stack_id_it != timer.get_per_stack_total_time().end(); stack_id_it++)
+     {
+@@ -283,7 +283,7 @@ void TimerManager<TIMER>::collate_stack_profile(Communicate* comm, StackProfileD
+ template<class TIMER>
+ void TimerManager<TIMER>::print(Communicate* comm)
+ {
+-  if (timer_threshold <= timer_level_none)
++  if (this->timer_threshold <= timer_level_none)
+     return;
+ #ifdef ENABLE_TIMERS
+   app_log() << std::endl;
+@@ -408,7 +408,7 @@ void TimerManager<TIMER>::output_timing(Communicate* comm, Libxml2Document& doc,
+   {
+     xmlNodePtr timing_root = doc.addChild(root, "timing");
+     doc.addChild(timing_root, "max_stack_level_exceeded", timer_max_level_exceeded ? "yes" : "no");
+-    doc.addChild(timing_root, "max_timers_exceeded", max_timers_exceeded ? "yes" : "no");
++    doc.addChild(timing_root, "this->max_timers_exceeded", this->max_timers_exceeded ? "yes" : "no");
+     std::vector<xmlNodePtr> node_stack;
+     node_stack.push_back(timing_root);
+     xmlNodePtr current_root = timing_root;

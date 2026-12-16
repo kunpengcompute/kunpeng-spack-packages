@@ -1,0 +1,11 @@
+--- meep-1.1.1/src/meep/vec.hpp.orig	2026-09-02 15:01:08.163961290 +0800
++++ meep-1.1.1/src/meep/vec.hpp	2026-09-02 15:01:13.771961290 +0800
+@@ -176,7 +176,7 @@
+                 + (is - (gv).little_corner()).yucky_val(1) / 2 * loop_s2 \
+                 + (is - (gv).little_corner()).yucky_val(2) / 2 * loop_s3,\
+            loop_i1 = 0; loop_i1 < loop_n1; loop_i1++) \
+-    for (int loop_i2 = 0; loop_i2 < loop_n2; loop_i2++) _Pragma("ivdep") \
++    for (int loop_i2 = 0; loop_i2 < loop_n2; loop_i2++) \
+       for (int idx = idx0 + loop_i1*loop_s1 + loop_i2*loop_s2, \
+            loop_i3 = 0; loop_i3 < loop_n3; loop_i3++, idx++)
+ 

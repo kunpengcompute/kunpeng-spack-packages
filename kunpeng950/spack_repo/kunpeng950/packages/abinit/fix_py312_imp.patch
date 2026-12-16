@@ -1,0 +1,26 @@
+--- a/fkiss/project.py
++++ b/fkiss/project.py
+@@ -420,7 +420,8 @@
+         def filter_fortran(files):
+             return [f for f in files if f.endswith(".f") or f.endswith(".F90")]
+ 
+-        import imp
++        import importlib.util
++        import importlib.machinery
+         name2path = OrderedDict()
+         for d in self.dirpaths:
+             if os.path.basename(d) == "98_main":
+@@ -432,7 +433,12 @@
+             else:
+                 # Get source files from abinit.src.
+                 abinit_src = os.path.join(d, "abinit.src")
+-                mod = imp.load_source(abinit_src, abinit_src)
++                _modname = "_abinit_src_%d" % len(name2path)
++                _spec = importlib.util.spec_from_file_location(
++                    _modname, abinit_src,
++                    loader=importlib.machinery.SourceFileLoader(_modname, abinit_src))
++                mod = importlib.util.module_from_spec(_spec)
++                _spec.loader.exec_module(mod)
+                 for basename in filter_fortran(mod.sources):
+                     if basename in name2path:
+                         raise RuntimeError("Found two Fortran files with same basename `%s` and other in dir `%s`\n"
