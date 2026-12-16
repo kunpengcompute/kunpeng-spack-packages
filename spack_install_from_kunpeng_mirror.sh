@@ -177,35 +177,41 @@ fi
 
 if [ "$NETWORK_OK" = "1" ]; then
     info "安装系统依赖包 ..."
-    if ! command -v yum &>/dev/null; then
-        error "未检测到 yum 包管理器，请手动安装依赖: file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel"
-    fi
-    set +e
-    yum install -y file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel
-    YUM_EXIT_CODE=$?
-    set -e
-    if [ "$YUM_EXIT_CODE" -ne 0 ]; then
-        error "系统依赖包安装失败 (yum exit code: $YUM_EXIT_CODE)，请检查 yum 源配置或网络后重试"
-    fi
-    info "系统依赖包安装完成"
-else
-    # 离线环境：仅校验必要工具是否已存在
-    for cmd in tar gzip; do
-        if ! command -v "$cmd" &>/dev/null; then
-            error "离线环境缺少必要工具: $cmd，请先在可联网机器上获取并安装后重试"
+    if command -v yum &>/dev/null; then
+        set +e
+        yum install -y file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel
+        YUM_EXIT_CODE=$?
+        set -e
+        if [ "$YUM_EXIT_CODE" -ne 0 ]; then
+            warn "yum 安装系统依赖失败 (exit code: $YUM_EXIT_CODE)，脚本将继续执行"
+            warn "缺失的系统依赖可能导致后续步骤失败，请联网/配置好 yum 源后手动执行: yum install -y file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel"
+        else
+            info "系统依赖包安装完成"
         fi
-    done
+    else
+        warn "未检测到 yum 包管理器，跳过系统依赖自动安装（缺失情况见下方工具检查）"
+    fi
+else
+    info "离线模式：跳过 yum 在线安装系统依赖（缺失情况见下方工具检查）"
 fi
 
-# 检查依赖工具
-for cmd in wget tar gzip; do
+# 检查依赖工具（缺失不停止，仅提示用户当前环境缺失的工具）
+REQUIRED_TOOLS=(wget curl tar gzip unzip git python3 gcc g++ gfortran make cmake patch)
+MISSING_TOOLS=()
+for cmd in "${REQUIRED_TOOLS[@]}"; do
     if ! command -v "$cmd" &>/dev/null; then
-        if [ "$NETWORK_OK" = "1" ]; then
-            error "缺少必要工具: $cmd，请先安装"
-        fi
-        warn "缺少工具: $cmd（离线环境将不进行在线下载，仅使用本地已上传文件）"
+        MISSING_TOOLS+=("$cmd")
     fi
 done
+if [ ${#MISSING_TOOLS[@]} -gt 0 ]; then
+    warn "当前环境缺失以下工具（脚本将继续执行，但对应功能可能不可用）："
+    for t in "${MISSING_TOOLS[@]}"; do
+        echo "    - $t"
+    done
+    warn "联网且 yum 可用时，可执行: yum install -y ${MISSING_TOOLS[*]} 补齐"
+else
+    info "依赖工具检查通过"
+fi
 
 # 下载函数（带重试）
 download_file() {
@@ -428,7 +434,7 @@ else
 
     if [ "$USE_REPO_ZIP" = "1" ]; then
         if ! command -v unzip &>/dev/null; then
-            error "缺少必要工具: unzip，请先安装后重试"
+            warn "缺少工具: unzip，解压 ${REPO_ZIP_NAME} 将失败（可先安装: yum install -y unzip）"
         fi
         REPO_ZIP_DIR=$(ask_dir_with_files "请输入 ${REPO_ZIP_NAME} 所在目录路径: " "$REPO_ZIP_NAME")
         REPO_ZIP_DIR=$(cd "$REPO_ZIP_DIR" && pwd)
@@ -456,7 +462,7 @@ else
         info "${REPO_NAME} 仓库已从压缩包就绪"
     else
         if ! command -v git &>/dev/null; then
-            error "缺少必要工具: git，请先安装"
+            warn "缺少工具: git，在线克隆 ${REPO_NAME} 仓库将失败（可先安装: yum install -y git）"
         fi
         if ! wget -q --timeout=10 --spider "${REPO_GIT_URL%.git}" 2>/dev/null; then
             warn "当前设备无法访问 gitcode.com，请自行下载 ${REPO_ZIP_NAME}（地址: $REPO_ZIP_URL）并上传后重试，或手动克隆: git clone -b ${REPO_BRANCH} ${REPO_GIT_URL} ${REPO_CLONE_DIR}"
