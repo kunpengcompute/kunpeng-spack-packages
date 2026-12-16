@@ -1,0 +1,31 @@
+--- a/src/51_manage_mpi/m_wffile.F90
++++ b/src/51_manage_mpi/m_wffile.F90
+@@ -400,7 +400,7 @@
+  integer(kind=4)  :: delim_record4(1)
+  integer(kind=8)  :: delim_record8(1)
+ #if defined HAVE_FC_INT_QUAD
+- integer(kind=16) :: delim_record16(1)
++ integer(kind=8) :: delim_record16(1)
+ #endif
+ !character(len=500) :: msg
+ !arrays
+@@ -1624,7 +1624,7 @@
+  integer(kind=8),allocatable :: bufdelim8(:)
+  real(dp),allocatable :: buf(:),tempo_buf(:)
+ #if defined HAVE_FC_INT_QUAD
+- integer(kind=16),allocatable :: bufdelim16(:)
++ integer(kind=8),allocatable :: bufdelim16(:)
+ #endif
+ #endif
+ 
+--- a/src/52_fft_mpi_noabirule/m_fft_mesh.F90
++++ b/src/52_fft_mpi_noabirule/m_fft_mesh.F90
+@@ -806,7 +806,7 @@
+ 
+  err(:,:) = zero
+ 
+- !$OMP PARALLEL DO PRIVATE(R1_FFT,ir1,R2_FFT,jx,jy,jz) reduction(MAX:err)
++ ! $OMP PARALLEL DO PRIVATE(R1_FFT,ir1,R2_FFT,jx,jy,jz) reduction(MAX:err)
+  do iz=0,ngfft3-1
+    R1_FFT(3) = dble(iz)
+    do iy=0,ngfft2-1

@@ -1,0 +1,41 @@
+--- a/cime/config/cesm/machines/config_machines.xml
++++ b/cime/config/cesm/machines/config_machines.xml
+@@ -2774,6 +2774,38 @@
+   </machine>
+ 
+ 
++  <machine MACH="kunpeng-hpckit">
++    <DESC>
++      Kunpeng 920 (aarch64) with the HPCKit toolchain (spack managed):
++      GCC + hmpi (OpenMPI 4.1.6) + Kunpeng Math Library (KML).
++      Added by the cesm spack package (cime-add-kunpeng-hpckit-machine.patch).
++    </DESC>
++    <NODENAME_REGEX>.*</NODENAME_REGEX>
++    <OS>LINUX</OS>
++    <COMPILERS>armgcc</COMPILERS>
++    <MPILIBS>openmpi</MPILIBS>
++    <PROJECT>none</PROJECT>
++    <SAVE_TIMING_DIR> </SAVE_TIMING_DIR>
++    <CIME_OUTPUT_ROOT>$ENV{HOME}/cesm/scratch</CIME_OUTPUT_ROOT>
++    <DIN_LOC_ROOT>$ENV{HOME}/cesm/inputdata</DIN_LOC_ROOT>
++    <DIN_LOC_ROOT_CLMFORC>$ENV{HOME}/cesm/inputdata/lmwg</DIN_LOC_ROOT_CLMFORC>
++    <DOUT_S_ROOT>$ENV{HOME}/cesm/archive/$CASE</DOUT_S_ROOT>
++    <BASELINE_ROOT>$ENV{HOME}/cesm/cesm_baselines</BASELINE_ROOT>
++    <GMAKE>make</GMAKE>
++    <GMAKE_J>8</GMAKE_J>
++    <BATCH_SYSTEM>none</BATCH_SYSTEM>
++    <SUPPORTED_BY>kunpeng-hpckit</SUPPORTED_BY>
++    <MAX_TASKS_PER_NODE>128</MAX_TASKS_PER_NODE>
++    <MAX_MPITASKS_PER_NODE>128</MAX_MPITASKS_PER_NODE>
++    <PROJECT_REQUIRED>FALSE</PROJECT_REQUIRED>
++    <mpirun mpilib="default">
++      <executable>mpiexec</executable>
++      <arguments>
++        <arg name="ntasks"> -n {{ total_tasks }} </arg>
++      </arguments>
++    </mpirun>
++    <module_system type="none" />
++  </machine>
+   <default_run_suffix>
+     <default_run_exe>${EXEROOT}/cesm.exe </default_run_exe>
+     <default_run_misc_suffix> >> cesm.log.$LID 2>&amp;1 </default_run_misc_suffix>

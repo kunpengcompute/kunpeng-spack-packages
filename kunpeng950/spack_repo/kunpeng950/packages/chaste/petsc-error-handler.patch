@@ -1,0 +1,57 @@
+diff --git a/global/src/parallel/PetscTools.cpp b/global/src/parallel/PetscTools.cpp
+index ac88552..8f9d0ca 100644
+--- a/global/src/parallel/PetscTools.cpp
++++ b/global/src/parallel/PetscTools.cpp
+@@ -492,7 +492,7 @@ bool PetscTools::HasParMetis()
+ 
+     // We are expecting an error from PETSC on systems that don't have the interface, so suppress it
+     // in case it aborts
+-    PetscPushErrorHandler(PetscIgnoreErrorHandler, nullptr);
++    PetscPushErrorHandler(PetscReturnErrorHandler, nullptr);
+ 
+ #if (PETSC_VERSION_MAJOR == 2 || (PETSC_VERSION_MAJOR == 3 && PETSC_VERSION_MINOR < 2))
+     PetscErrorCode parmetis_installed_error = MatPartitioningSetType(part, MAT_PARTITIONING_PARMETIS);
+diff --git a/linalg/src/PCBlockDiagonal.cpp b/linalg/src/PCBlockDiagonal.cpp
+index c1e384b..bb64df1 100644
+--- a/linalg/src/PCBlockDiagonal.cpp
++++ b/linalg/src/PCBlockDiagonal.cpp
+@@ -209,7 +209,7 @@ void PCBlockDiagonal::PCBlockDiagonalSetUp()
+ 
+     // We are expecting an error from PETSC on systems that don't have the hypre library, so suppress it
+     // in case it aborts
+-    PetscPushErrorHandler(PetscIgnoreErrorHandler, nullptr);
++    PetscPushErrorHandler(PetscReturnErrorHandler, nullptr);
+     PetscErrorCode pc_set_error = PCSetType(mPCContext.PC_amg_A11, PCHYPRE);
+     if (pc_set_error != 0)
+     {
+@@ -243,7 +243,7 @@ void PCBlockDiagonal::PCBlockDiagonalSetUp()
+     PCCreate(PETSC_COMM_WORLD, &(mPCContext.PC_amg_A22));
+ 
+     /* Full AMG in the block */
+-    PetscPushErrorHandler(PetscIgnoreErrorHandler, nullptr);
++    PetscPushErrorHandler(PetscReturnErrorHandler, nullptr);
+     PCSetType(mPCContext.PC_amg_A22, PCHYPRE);
+     // Stop supressing error
+     PetscPopErrorHandler();
+diff --git a/linalg/src/PCLDUFactorisation.cpp b/linalg/src/PCLDUFactorisation.cpp
+index 978b6fe..d44f120 100644
+--- a/linalg/src/PCLDUFactorisation.cpp
++++ b/linalg/src/PCLDUFactorisation.cpp
+@@ -267,7 +267,7 @@ void PCLDUFactorisation::PCLDUFactorisationSetUp()
+ 
+     // We are expecting an error from PETSC on systems that don't have the hypre library, so suppress it
+     // in case it aborts
+-    PetscPushErrorHandler(PetscIgnoreErrorHandler, nullptr);
++    PetscPushErrorHandler(PetscReturnErrorHandler, nullptr);
+     PetscErrorCode pc_set_error = PCSetType(mPCContext.PC_amg_A11, PCHYPRE);
+     if (pc_set_error != 0)
+     {
+@@ -325,7 +325,7 @@ void PCLDUFactorisation::PCLDUFactorisationSetUp()
+ ////////
+     // We are expecting an error from PETSC on systems that don't have the hypre library, so suppress it
+     // in case it aborts
+-    PetscPushErrorHandler(PetscIgnoreErrorHandler, nullptr);
++    PetscPushErrorHandler(PetscReturnErrorHandler, nullptr);
+     PCSetType(mPCContext.PC_amg_A22, PCHYPRE);
+     // Stop supressing error
+     PetscPopErrorHandler();

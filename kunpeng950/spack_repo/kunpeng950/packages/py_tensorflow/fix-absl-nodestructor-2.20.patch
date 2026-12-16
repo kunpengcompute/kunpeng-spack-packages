@@ -1,0 +1,26 @@
+Fix ambiguous absl::NoDestructor brace initialization with newer abseil
+(lts_20250127) and GCC: a brace-enclosed initializer list is ambiguous
+between the T&& and const T& constructors. Construct the container explicitly.
+
+--- a/third_party/xla/xla/tsl/profiler/utils/group_events.cc	2026-10-14 16:24:45.850112070 +0800
++++ b/third_party/xla/xla/tsl/profiler/utils/group_events.cc	2026-10-14 16:24:45.858112070 +0800
+@@ -168,7 +168,7 @@
+ 
+ bool IsImplicitRootEvent(const XEventVisitor& event) {
+   static const absl::NoDestructor<absl::flat_hash_set<int64_t>>
+-      kImplicitRootEvents({
++      kImplicitRootEvents(absl::flat_hash_set<int64_t>{
+           HostEventType::kFunctionRun,
+           HostEventType::kSessionRun,
+           HostEventType::kRunGraph,
+--- a/third_party/xla/xla/tools/benchmarks/utils/generate_benchmark_matrices_main.cc	2026-10-14 16:24:45.854112070 +0800
++++ b/third_party/xla/xla/tools/benchmarks/utils/generate_benchmark_matrices_main.cc	2026-10-14 16:24:45.862112070 +0800
+@@ -76,7 +76,7 @@
+ 
+   static const absl::NoDestructor<
+       absl::flat_hash_map<std::string, xla::WorkflowType>>
+-      kWorkflowAliasMap({
++      kWorkflowAliasMap(absl::flat_hash_map<std::string, xla::WorkflowType>{
+           {"NIGHTLY", xla::WorkflowType::SCHEDULED},
+           {"PRESUBMIT", xla::WorkflowType::PRESUBMIT},
+           {"POSTSUBMIT", xla::WorkflowType::POSTSUBMIT},

@@ -1,0 +1,22 @@
+--- a/configure
++++ b/configure
+@@ -14,10 +14,6 @@
+ # Force GCC instead of ICC for dependencies
+ export CC=gcc
+ 
+-# Download submodules
+-git submodule init
+-git submodule update
+-
+ # Update ARM or x86 dependencies
+ SYSTEM=$(uname -s)
+ if [[ $SYSTEM = "Linux" ]] ; then
+@@ -25,8 +21,6 @@
+ fi
+ ARCHITECTURE=$(uname -m)$SYSTEM
+ cd ${QP_ROOT}/external/qp2-dependencies
+-git checkout master
+-git pull
+ echo "Architecture: $ARCHITECTURE"
+ cd ${QP_ROOT}
+ 

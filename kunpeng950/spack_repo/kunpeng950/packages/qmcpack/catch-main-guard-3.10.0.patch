@@ -1,0 +1,38 @@
+--- a/src/Message/CMakeLists.txt	2026-09-01 13:38:56.635961290 +0800
++++ b/src/Message/CMakeLists.txt	2026-09-01 13:38:56.639961290 +0800
+@@ -26,6 +26,8 @@
+ ENDIF()
+ 
+ 
++IF(BUILD_UNIT_TESTS)
+ ADD_LIBRARY(catch_main catch_main.cpp)
+ TARGET_INCLUDE_DIRECTORIES(catch_main PUBLIC "${PROJECT_SOURCE_DIR}/external_codes/catch")
+ TARGET_LINK_LIBRARIES(catch_main message)
++ENDIF(BUILD_UNIT_TESTS)
+diff --git a/src/Estimators/CMakeLists.txt b/src/Estimators/CMakeLists.txt
+index 8a7644540..2f511ee09 100644
+--- a/src/Estimators/CMakeLists.txt
++++ b/src/Estimators/CMakeLists.txt
+@@ -37,7 +37,9 @@ TARGET_INCLUDE_DIRECTORIES(qmcestimators_unit PUBLIC "${CMAKE_CURRENT_SOURCE_DIR
+ TARGET_LINK_LIBRARIES(qmcestimators PUBLIC containers qmcham qmcparticle qmcutil)
+ TARGET_LINK_LIBRARIES(qmcestimators_unit PUBLIC containers qmcham_unit qmcparticle qmcutil)
+ 
+-SUBDIRS(tests)
++IF(BUILD_UNIT_TESTS)
++  SUBDIRS(tests)
++ENDIF(BUILD_UNIT_TESTS)
+ 
+ # TARGET_LINK_LIBRARIES(qmcest PUBLIC qmcham)
+ # TARGET_LINK_LIBRARIES(qmcdriver_unit PUBLIC qmcham_unit)
+diff --git a/src/Platforms/CMakeLists.txt b/src/Platforms/CMakeLists.txt
+index 1e99d0803..26f7b3d18 100644
+--- a/src/Platforms/CMakeLists.txt
++++ b/src/Platforms/CMakeLists.txt
+@@ -47,4 +47,6 @@ IF(ENABLE_CUDA)
+   TARGET_LINK_LIBRARIES(platform_device PUBLIC platform_cuda)
+ ENDIF(ENABLE_CUDA)
+ 
+-SUBDIRS(tests)
++IF(BUILD_UNIT_TESTS)
++  SUBDIRS(tests)
++ENDIF(BUILD_UNIT_TESTS)

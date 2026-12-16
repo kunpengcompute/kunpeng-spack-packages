@@ -1,0 +1,18 @@
+--- a/config/m4/sd_io_hdf5.m4	2026-10-21 17:53:51.134316320 +0800
++++ b/config/m4/sd_io_hdf5.m4	2026-10-21 17:53:51.138316320 +0800
+@@ -620,7 +620,14 @@
+     unset tmp_hdf5_hl
+ 
+     AC_MSG_CHECKING([for HDF5 extra dependencies])
+-    sd_hdf5_libs_extra=`${sd_hdf5_h5cc} -showconfig | grep 'Extra libraries: ' | sed -e 's/.*Extra libraries: //'`
++    sd_hdf5_libs_extra_raw=`${sd_hdf5_h5cc} -showconfig | grep 'Extra libraries: ' | sed -e 's/.*Extra libraries: //'`
++    sd_hdf5_libs_extra=""
++    for _lib in $(echo "$sd_hdf5_libs_extra_raw" | tr ';' ' '); do
++      case "$_lib" in
++        */*) sd_hdf5_libs_extra="$sd_hdf5_libs_extra $_lib" ;;
++        *)   sd_hdf5_libs_extra="$sd_hdf5_libs_extra -l$_lib" ;;
++      esac
++    done
+     if test "${sd_hdf5_libs_extra}" = ""; then
+       AC_MSG_RESULT([none])
+     else

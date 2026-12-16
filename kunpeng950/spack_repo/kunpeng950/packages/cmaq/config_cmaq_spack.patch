@@ -1,0 +1,70 @@
+--- orig/config_cmaq.csh	2026-10-19 10:11:27.344328080 +0800
++++ mod/config_cmaq.csh	2026-10-19 10:12:20.220328080 +0800
+@@ -138,30 +138,57 @@
+     case gcc:
+   
+         #> I/O API, netCDF, and MPI library locations
+-        setenv IOAPI_INCL_DIR   iopai_inc_gcc   #> I/O API include header files
+-        setenv IOAPI_LIB_DIR    ioapi_lib_gcc   #> I/O API libraries
+-        setenv NETCDF_LIB_DIR   netcdf_lib_gcc  #> netCDF C directory path
+-        setenv NETCDF_INCL_DIR  netcdf_inc_gcc  #> netCDF C directory path
+-        setenv NETCDFF_LIB_DIR  netcdff_lib_gcc #> netCDF Fortran directory path
+-        setenv NETCDFF_INCL_DIR netcdff_inc_gcc #> netCDF Fortran directory path
+-        setenv MPI_LIB_DIR      mpi_lib_gcc     #> MPI directory path
++        #> I/O API, netCDF, and MPI library locations (Spack-managed paths)
++        setenv IOAPI_INCL_DIR   @IOAPI_INCL_DIR@   #> I/O API include header files
++        setenv IOAPI_LIB_DIR    @IOAPI_LIB_DIR@    #> I/O API libraries
++        setenv NETCDF_LIB_DIR   @NETCDF_LIB_DIR@   #> netCDF C directory path
++        setenv NETCDF_INCL_DIR  @NETCDF_INCL_DIR@  #> netCDF C directory path
++        setenv NETCDFF_LIB_DIR  @NETCDFF_LIB_DIR@  #> netCDF Fortran directory path
++        setenv NETCDFF_INCL_DIR @NETCDFF_INCL_DIR@ #> netCDF Fortran directory path
++        setenv MPI_LIB_DIR      @MPI_LIB_DIR@      #> MPI directory path
+     
+         #> Compiler Aliases and Flags
+         #> set the compiler flag -fopt-info-missed to generate a missed optimization report in the bldit logfile
+         setenv myFC mpifort
+-        setenv myCC gcc
+-        setenv myFSTD "-O3 -funroll-loops -finit-character=32 -Wtabs -Wsurprising -march=native -ftree-vectorize  -ftree-loop-if-convert -finline-limit=512"
++        setenv myCC @MY_CC@
++        setenv myFSTD "-O3 -funroll-loops -finit-character=32 -Wtabs -Wsurprising @ARCH_FLAGS@ -ftree-vectorize -ftree-loop-if-convert -finline-limit=512"
+         setenv myDBG  "-Wall -O0 -g -fcheck=all -ffpe-trap=invalid,zero,overflow -fbacktrace"
+         setenv myFFLAGS "-ffixed-form -ffixed-line-length-132 -funroll-loops -finit-character=32"
+         setenv myFRFLAGS "-ffree-form -ffree-line-length-none -funroll-loops -finit-character=32"
+         setenv myCFLAGS "-O2"
+-        setenv myLINK_FLAG # "-fopenmp" openMP not supported w/ CMAQ
++        setenv myLINK_FLAG "@LINK_FLAGS@" # KML + spack lib dirs
+         setenv extra_lib ""
+         #setenv mpi_lib "-lmpi_mpifh"   #> -lmpich for mvapich or -lmpi for openmpi
+         setenv mpi_lib ""   #> -lmpich for mvapich or -lmpi for openmpi
+     
+         breaksw
+ 
++#>  BiSheng compiler (Kunpeng HPCKit flang, registered as %llvm in Spack).....
++    case bisheng:
++
++        #> I/O API, netCDF, and MPI library locations (Spack-managed paths)
++        setenv IOAPI_INCL_DIR   @IOAPI_INCL_DIR@   #> I/O API include header files
++        setenv IOAPI_LIB_DIR    @IOAPI_LIB_DIR@    #> I/O API libraries
++        setenv NETCDF_LIB_DIR   @NETCDF_LIB_DIR@   #> netCDF C directory path
++        setenv NETCDF_INCL_DIR  @NETCDF_INCL_DIR@  #> netCDF C directory path
++        setenv NETCDFF_LIB_DIR  @NETCDFF_LIB_DIR@  #> netCDF Fortran directory path
++        setenv NETCDFF_INCL_DIR @NETCDFF_INCL_DIR@ #> netCDF Fortran directory path
++        setenv MPI_LIB_DIR      @MPI_LIB_DIR@      #> MPI directory path
++
++        #> Compiler Aliases and Flags
++        setenv myFC @MY_FC@
++        setenv myCC @MY_CC@
++        setenv myFSTD "-O3 -funroll-loops @ARCH_FLAGS@"
++        setenv myDBG  "-O0 -g"
++        setenv myFFLAGS "-ffixed-form -ffixed-line-length-132 -funroll-loops"
++        setenv myFRFLAGS "-ffree-form -ffree-line-length-none -funroll-loops"
++        setenv myCFLAGS "-O2 @ARCH_FLAGS@"
++        setenv myLINK_FLAG "@LINK_FLAGS@"
++        setenv extra_lib ""
++        setenv mpi_lib "-lmpi"   #> -lmpi for hmpi (OpenMPI lineage)
++
++        breaksw
++
+     default:
+         echo "*** Compiler $compiler not found"
+         exit(2)

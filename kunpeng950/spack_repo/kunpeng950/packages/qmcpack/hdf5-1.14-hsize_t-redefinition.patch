@@ -1,0 +1,36 @@
+diff --git a/src/Numerics/HDFNumericAttrib.h b/src/Numerics/HDFNumericAttrib.h
+index f72bcf467..b24d93cad 100644
+--- a/src/Numerics/HDFNumericAttrib.h
++++ b/src/Numerics/HDFNumericAttrib.h
+@@ -20,6 +20,7 @@
+ #ifndef OHMMS_HDF_NUMERICATTRIBIO_H
+ #define OHMMS_HDF_NUMERICATTRIBIO_H
+ #include "OhmmsData/HDFAttribIO.h"
++#include <climits>
+ #include "OhmmsPETE/OhmmsVector.h"
+ #include "OhmmsPETE/TinyVector.h"
+ #include "OhmmsPETE/OhmmsMatrix.h"
+@@ -69,7 +70,13 @@ struct HDFAttribIO<std::string>: public HDFAttribIOBase {
+   };*/
+ 
+ 
+-/** Specialization for hsize_t */
++/** Specialization for hsize_t.
++ *  On LP64 platforms (aarch64/x86_64 Linux) with HDF5 >= 1.14, hsize_t is
++ *  typedef'd to uint64_t which is the same as unsigned long.  In that case
++ *  the unsigned long specialization below handles it and we skip this one
++ *  to avoid a redefinition error.
++ */
++#if ULONG_MAX != 0xFFFFFFFFFFFFFFFFUL
+ template<>
+ struct HDFAttribIO<hsize_t>: public HDFAttribIOBase
+ {
+@@ -98,6 +105,8 @@ struct HDFAttribIO<hsize_t>: public HDFAttribIOBase
+   }
+ };
+ 
++#endif // ULONG_MAX != 0xFFFFFFFFFFFFFFFFUL
++
+ template<>
+ struct HDFAttribIO<unsigned long>: public HDFAttribIOBase
+ {

@@ -1,0 +1,60 @@
+--- a/config/generic.mpi.linux.mk	2019-07-17 07:20:28.000000000 +0800
++++ b/config/generic.mpi.linux.mk	2026-08-25 15:41:20.348271090 +0800
+@@ -10,7 +10,7 @@
+ 
+ COMPFLAG  = -DGNU
+ PARAFLAG  = -DMPI
+-MATHFLAG  = -DUSESCALAPACK
++MATHFLAG  = -DUSESCALAPACK -DUSEFFTW3
+ # Only uncomment DEBUGFLAG if you need to develop/debug BerkeleyGW.
+ # The output will be much more verbose, and the code will slow down by ~20%.
+ #DEBUGFLAG = -DDEBUG
+@@ -19,14 +19,14 @@
+ #   NOTE: This arch.mk is used by a buildslave. The compiler flags are  #
+ #   optimized to debug the code and not for code performance.           #
+ #########################################################################
+-FCPP    = cpp -C
++FCPP    = cpp -C -nostdinc
+ #F90free = /usr/bin/mpif90 -ffree-form -ffree-line-length-none -Wall
+-F90free = /usr/bin/mpif90 -ffree-form -ffree-line-length-none -fbounds-check -Wall -pedantic-errors -std=gnu
++F90free = mpif90 -ffree-form -ffree-line-length-none -fbounds-check -Wall -pedantic-errors -fopenmp
+ #F90free = /usr/bin/mpif90 -ffree-form -ffree-line-length-none -fbounds-check -fbacktrace -ffpe-trap=invalid,zero,overflow
+ # denormal not supported, according to runtime error
+ # precision is flagged by cputime: http://gcc.gnu.org/onlinedocs/gcc-4.5.3/gfortran/Debugging-Options.html
+ # underflow is flagged by dlamch from lapack
+-LINK    = /usr/bin/mpif90
++LINK    = mpif90
+ FOPTS   = -O3
+ #FOPTS   = -g -C
+ FNOOPTS = $(FOPTS)
+@@ -34,9 +34,9 @@
+ INCFLAG = -I
+ 
+ C_PARAFLAG  = -DPARA
+-CC_COMP  = /usr/bin/mpiCC -Wall -pedantic-errors -std=c++0x
+-C_COMP  = /usr/bin/mpicc -Wall -pedantic-errors -std=c99
+-C_LINK  = /usr/bin/mpiCC
++CC_COMP  = mpicxx -Wall 
++C_COMP  = mpicc -Wall 
++C_LINK  = mpicxx
+ C_OPTS  = -O3
+ C_DEBUGFLAG =
+ 
+@@ -44,13 +44,10 @@
+ 
+ # Math Libraries
+ #
+-FFTWLIB      = -L/usr/lib/ -lfftw
+-FFTWINCLUDE  = /usr/share/doc/fftw-dev/fortran
+-LAPACKLIB    = -L/usr/lib/ -llapack
+-BLACSDIR     = /usr/lib
+-BLACS        = $(BLACSDIR)/blacs_MPI-LINUX-1.a $(BLACSDIR)/blacsF77init_MPI-LINUX-1.a $(BLACSDIR)/blacs_MPI-LINUX-1.a
+-SCALAPACKLIB = /usr/lib/libscalapack-1.a $(BLACS)
+-
++FFTWLIB      = -L${KML_NORCH_LIB} -lfftw3
++FFTWINCLUDE  = ${KML_INCLUDE}
++LAPACKLIB    = -L${KP_LAPACK} -lklapack_full -L${KP_BALSE} -lkblas
++SCALAPACKLIB = -L${KP_LAPACK} -lkscalapack_full
+ #Ubuntu BLACS/SCALAPACK packages don't work properly sometimes
+ #BLACS        = -lblacs-openmpi -lblacsF77init-openmpi -lblacs-openmpi
+ #SCALAPACK    = -lscalapack-openmpi $(BLACS)

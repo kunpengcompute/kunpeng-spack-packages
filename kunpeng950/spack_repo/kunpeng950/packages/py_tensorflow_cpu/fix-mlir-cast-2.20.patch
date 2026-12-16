@@ -1,0 +1,35 @@
+Newer MLIR no longer injects cast/isa into the global namespace; qualify
+the bare cast<>/isa<> calls in DTensor with mlir:: (these translation
+units already use mlir::dyn_cast elsewhere).
+
+--- a/tensorflow/dtensor/mlir/shape_utils.cc	2026-10-15 09:00:58.738112070 +0800
++++ b/tensorflow/dtensor/mlir/shape_utils.cc	2026-10-15 09:00:58.718112070 +0800
+@@ -73,7 +73,7 @@
+         return errors::Internal("global_shape does not have static rank");
+       return *global_shape;
+     }
+-    return ExtractGlobalOutputShape(cast<mlir::OpResult>(input_value.get()));
++    return ExtractGlobalOutputShape(mlir::cast<mlir::OpResult>(input_value.get()));
+   }
+ 
+   // If we reach this point, we're working with a function argument.
+--- a/tensorflow/dtensor/mlir/spmd_expansion.cc	2026-10-15 09:00:58.742112070 +0800
++++ b/tensorflow/dtensor/mlir/spmd_expansion.cc	2026-10-15 09:00:58.734112070 +0800
+@@ -188,7 +188,7 @@
+           GetForwardedDTensorLayoutInput(assign_variable_op.getResource());
+       if (llvm::isa<mlir::BlockArgument>(resource)) {
+         *resource_argument_index_for_assign_variable =
+-            cast<mlir::BlockArgument>(resource).getArgNumber();
++            mlir::cast<mlir::BlockArgument>(resource).getArgNumber();
+         return true;
+       }
+     }
+@@ -221,7 +221,7 @@
+ 
+     // If argument is a resource type update the subtype shape information
+     // to reflect local shape of resources.
+-    if (isa<mlir::TF::ResourceType>(arg_type)) {
++    if (mlir::isa<mlir::TF::ResourceType>(arg_type)) {
+       if (mlir::failed(UpdateResourceArgumentType(argument_index, function)))
+         return mlir::failure();
+       continue;

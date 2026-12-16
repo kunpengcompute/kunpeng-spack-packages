@@ -1,0 +1,13 @@
+diff --git a/cime/src/externals/pio2/CMakeLists.txt b/cime/src/externals/pio2/CMakeLists.txt
+index a96d160ad..73eb57ac5 100644
+--- a/cime/src/externals/pio2/CMakeLists.txt
++++ b/cime/src/externals/pio2/CMakeLists.txt
+@@ -245,7 +245,7 @@ if (PIO_ENABLE_COVERAGE)
+ endif ()
+ 
+ # Allow argument mismatch in gfortran versions > 10 for mpi library compatibility
+-if (CMAKE_C_COMPILER_NAME STREQUAL "GNU")
++if (CMAKE_C_COMPILER_NAME STREQUAL "GNU" AND CMAKE_Fortran_COMPILER_NAME STREQUAL "GNU")
+   if ("${CMAKE_Fortran_COMPILER_VERSION}" VERSION_LESS 10)
+     message (WARNING "gfortran version is ${CMAKE_Fortran_COMPILER_VERSION}")
+   else()

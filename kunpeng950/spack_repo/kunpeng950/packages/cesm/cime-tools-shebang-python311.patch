@@ -1,0 +1,390 @@
+diff --git a/scripts/Tools/archive_metadata b/scripts/Tools/archive_metadata
+index ac2490629..68a050200 100755
+--- a/cime/scripts/Tools/archive_metadata
++++ b/cime/scripts/Tools/archive_metadata
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ """
+ Gather all the case metadata and send it to the experiments databases
+ via a web post and SVN check-in
+diff --git a/scripts/Tools/bless_test_results b/scripts/Tools/bless_test_results
+index aa04866c5..5f4c93346 100755
+--- a/cime/scripts/Tools/bless_test_results
++++ b/cime/scripts/Tools/bless_test_results
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Analyze results from a test root area, finding namelist and non-BFB
+diff --git a/scripts/Tools/case.build b/scripts/Tools/case.build
+index 6d7a55fd6..369887146 100755
+--- a/cime/scripts/Tools/case.build
++++ b/cime/scripts/Tools/case.build
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Builds the case.
+diff --git a/scripts/Tools/case.cmpgen_namelists b/scripts/Tools/case.cmpgen_namelists
+index 61f6ea54a..0c45cb4d0 100755
+--- a/cime/scripts/Tools/case.cmpgen_namelists
++++ b/cime/scripts/Tools/case.cmpgen_namelists
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ case.cmpgen_namelists - perform namelist baseline operations (compare,
+diff --git a/scripts/Tools/case.qstatus b/scripts/Tools/case.qstatus
+index 9cd2199b3..9a7678272 100755
+--- a/cime/scripts/Tools/case.qstatus
++++ b/cime/scripts/Tools/case.qstatus
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Shows the batch status of all jobs associated with this case.
+diff --git a/scripts/Tools/case.setup b/scripts/Tools/case.setup
+index 891643838..519936f07 100755
+--- a/cime/scripts/Tools/case.setup
++++ b/cime/scripts/Tools/case.setup
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Creates various files and directories needed in order to build the case,
+diff --git a/scripts/Tools/case.submit b/scripts/Tools/case.submit
+index c438c522a..e58195c1d 100755
+--- a/cime/scripts/Tools/case.submit
++++ b/cime/scripts/Tools/case.submit
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Submits the case to the queuing system, or runs it if there is no queueing system.
+diff --git a/scripts/Tools/check_case b/scripts/Tools/check_case
+index 1a99a966b..0a79b5c0c 100755
+--- a/cime/scripts/Tools/check_case
++++ b/cime/scripts/Tools/check_case
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Script to verify that the case is ready for submission.
+diff --git a/scripts/Tools/check_input_data b/scripts/Tools/check_input_data
+index 35eedbd0f..02165efa8 100755
+--- a/cime/scripts/Tools/check_input_data
++++ b/cime/scripts/Tools/check_input_data
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ This script determines if the required data files for your case exist on local disk in the appropriate subdirectory of
+diff --git a/scripts/Tools/check_lockedfiles b/scripts/Tools/check_lockedfiles
+index ff207a6e0..bbf661009 100755
+--- a/cime/scripts/Tools/check_lockedfiles
++++ b/cime/scripts/Tools/check_lockedfiles
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ """
+ This script compares xml files
+ """
+diff --git a/scripts/Tools/cime_bisect b/scripts/Tools/cime_bisect
+index 60393f9d9..97c41318b 100755
+--- a/cime/scripts/Tools/cime_bisect
++++ b/cime/scripts/Tools/cime_bisect
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ A script to help track down the commit that caused tests to fail.
+diff --git a/scripts/Tools/code_checker b/scripts/Tools/code_checker
+index b6623e23a..0a3b2c0e5 100755
+--- a/cime/scripts/Tools/code_checker
++++ b/cime/scripts/Tools/code_checker
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Ensure that all CIME python files are free of errors
+diff --git a/scripts/Tools/compare_namelists b/scripts/Tools/compare_namelists
+index 6922fbc79..268e473ba 100755
+--- a/cime/scripts/Tools/compare_namelists
++++ b/cime/scripts/Tools/compare_namelists
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Compare namelists. Should be called by an ACME test. Designed
+diff --git a/scripts/Tools/compare_test_results b/scripts/Tools/compare_test_results
+index 1f7b969a1..b279c526a 100755
+--- a/cime/scripts/Tools/compare_test_results
++++ b/cime/scripts/Tools/compare_test_results
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """Analyze results from a test root area, comparing non-BFB changes.
+ 
+diff --git a/scripts/Tools/component_compare_baseline b/scripts/Tools/component_compare_baseline
+index 117ca672e..55b1d3033 100755
+--- a/cime/scripts/Tools/component_compare_baseline
++++ b/cime/scripts/Tools/component_compare_baseline
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Compares current component history files against baselines
+diff --git a/scripts/Tools/component_compare_copy b/scripts/Tools/component_compare_copy
+index d6cd06626..2540d7987 100755
+--- a/cime/scripts/Tools/component_compare_copy
++++ b/cime/scripts/Tools/component_compare_copy
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Copy the most recent batch of hist files in a case, adding the given suffix.
+diff --git a/scripts/Tools/component_compare_test b/scripts/Tools/component_compare_test
+index 952760e93..ab4d94906 100755
+--- a/cime/scripts/Tools/component_compare_test
++++ b/cime/scripts/Tools/component_compare_test
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Compares two component history files in the testcase directory
+diff --git a/scripts/Tools/component_generate_baseline b/scripts/Tools/component_generate_baseline
+index 8bd4fc663..8d3d2c20d 100755
+--- a/cime/scripts/Tools/component_generate_baseline
++++ b/cime/scripts/Tools/component_generate_baseline
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Copies current component history files into baselines
+diff --git a/scripts/Tools/cs.status b/scripts/Tools/cs.status
+index 86189594d..f96f7ecab 100755
+--- a/cime/scripts/Tools/cs.status
++++ b/cime/scripts/Tools/cs.status
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ """
+ List test results based on TestStatus files.
+ 
+diff --git a/scripts/Tools/e3sm_check_env b/scripts/Tools/e3sm_check_env
+index 921f877cf..7588d59d3 100755
+--- a/cime/scripts/Tools/e3sm_check_env
++++ b/cime/scripts/Tools/e3sm_check_env
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ A script to verify that the environment is compliant with E3SM's software requirements.
+diff --git a/scripts/Tools/generate_cylc_workflow.py b/scripts/Tools/generate_cylc_workflow.py
+index ed7fb092f..0fb375211 100755
+--- a/cime/scripts/Tools/generate_cylc_workflow.py
++++ b/cime/scripts/Tools/generate_cylc_workflow.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Generates a cylc workflow file for the case.  See https://cylc.github.io for details about cylc
+diff --git a/scripts/Tools/getTiming b/scripts/Tools/getTiming
+index 22878582e..32f0b9bd3 100755
+--- a/cime/scripts/Tools/getTiming
++++ b/cime/scripts/Tools/getTiming
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ """
+ Get timing information from run
+ """
+diff --git a/scripts/Tools/get_case_env b/scripts/Tools/get_case_env
+index cd69aed3e..4be07a4c6 100755
+--- a/cime/scripts/Tools/get_case_env
++++ b/cime/scripts/Tools/get_case_env
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Dump what the CIME environment would be for a case.
+diff --git a/scripts/Tools/get_standard_makefile_args b/scripts/Tools/get_standard_makefile_args
+index ead2f3ece..a4d0c665b 100755
+--- a/cime/scripts/Tools/get_standard_makefile_args
++++ b/cime/scripts/Tools/get_standard_makefile_args
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Output the list of standard makefile args to the command line.  This script
+diff --git a/scripts/Tools/jenkins_generic_job b/scripts/Tools/jenkins_generic_job
+index 3c51f9012..604c1a9f5 100755
+--- a/cime/scripts/Tools/jenkins_generic_job
++++ b/cime/scripts/Tools/jenkins_generic_job
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Jenkins runs this script to perform a test of an e3sm
+diff --git a/scripts/Tools/list_e3sm_tests b/scripts/Tools/list_e3sm_tests
+index c45975d8f..75b2c5664 100755
+--- a/cime/scripts/Tools/list_e3sm_tests
++++ b/cime/scripts/Tools/list_e3sm_tests
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ List e3sm test suites. Can be used to show what's being tested. Can just
+diff --git a/scripts/Tools/mvsource b/scripts/Tools/mvsource
+index 733fa4a38..bbe48161a 100755
+--- a/cime/scripts/Tools/mvsource
++++ b/cime/scripts/Tools/mvsource
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ # This tool expects two arguments, the caseroot and the new cimeroot
+ # It is intended to fix links and update your case source if the caseroot or src is moved.
+ #
+diff --git a/scripts/Tools/normalize_cases b/scripts/Tools/normalize_cases
+index 1ade9ebba..b6b7ea9f2 100755
+--- a/cime/scripts/Tools/normalize_cases
++++ b/cime/scripts/Tools/normalize_cases
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Remove uninteresting diffs between cases by changing the
+diff --git a/scripts/Tools/pelayout b/scripts/Tools/pelayout
+index d2edd9bad..da93b2ae8 100755
+--- a/cime/scripts/Tools/pelayout
++++ b/cime/scripts/Tools/pelayout
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ This utility allows the CIME user to view and modify a case's PE layout.
+diff --git a/scripts/Tools/preview_namelists b/scripts/Tools/preview_namelists
+index dca2bf2d8..05f61275c 100755
+--- a/cime/scripts/Tools/preview_namelists
++++ b/cime/scripts/Tools/preview_namelists
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Creates namelist and other model input files for each component (by running each
+diff --git a/scripts/Tools/preview_run b/scripts/Tools/preview_run
+index d7aaa52de..f09dcf719 100755
+--- a/cime/scripts/Tools/preview_run
++++ b/cime/scripts/Tools/preview_run
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Queries key CIME shell commands (mpirun and batch submission).
+diff --git a/scripts/Tools/save_provenance b/scripts/Tools/save_provenance
+index 731e9080c..005a61719 100755
+--- a/cime/scripts/Tools/save_provenance
++++ b/cime/scripts/Tools/save_provenance
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ This tool provide command-line access to provenance-saving functionality
+diff --git a/scripts/Tools/simple_compare b/scripts/Tools/simple_compare
+index 97d21fd2e..8c944a24d 100755
+--- a/cime/scripts/Tools/simple_compare
++++ b/cime/scripts/Tools/simple_compare
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Compare files in a normalized way. Used by create_test for
+diff --git a/scripts/Tools/testreporter.py b/scripts/Tools/testreporter.py
+index 455d9f704..25d4b0de1 100755
+--- a/cime/scripts/Tools/testreporter.py
++++ b/cime/scripts/Tools/testreporter.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Simple script to populate CESM test database with test results.
+diff --git a/scripts/Tools/wait_for_tests b/scripts/Tools/wait_for_tests
+index d4edcdf88..90a5fb571 100755
+--- a/cime/scripts/Tools/wait_for_tests
++++ b/cime/scripts/Tools/wait_for_tests
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Wait for a queued set of E3SM tests to finish by watching the
+diff --git a/scripts/Tools/xmlchange b/scripts/Tools/xmlchange
+index c3241bade..781b4da5f 100755
+--- a/cime/scripts/Tools/xmlchange
++++ b/cime/scripts/Tools/xmlchange
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Allows changing variables in env_*xml files via a command-line interface.
+diff --git a/scripts/Tools/xmlconvertors/config_pes_converter.py b/scripts/Tools/xmlconvertors/config_pes_converter.py
+index a02bf7cfa..cc4d2f25b 100755
+--- a/cime/scripts/Tools/xmlconvertors/config_pes_converter.py
++++ b/cime/scripts/Tools/xmlconvertors/config_pes_converter.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ """
+ config_pes_converter.py -- convert (or verify) config_pes elements from CIME2
+ format to CIME5. This tool will compare the two versions and suggest updates to
+diff --git a/scripts/Tools/xmlconvertors/grid_xml_converter.py b/scripts/Tools/xmlconvertors/grid_xml_converter.py
+index da26917a4..0f5902080 100755
+--- a/cime/scripts/Tools/xmlconvertors/grid_xml_converter.py
++++ b/cime/scripts/Tools/xmlconvertors/grid_xml_converter.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ """
+ grid_xml_converter.py -- convert (or verify) grid elements from CIME2 format
+ to CIME5. This tool will compare the two versions and suggest updates
+diff --git a/scripts/Tools/xmlquery b/scripts/Tools/xmlquery
+index 055ab7f53..584c05f2e 100755
+--- a/cime/scripts/Tools/xmlquery
++++ b/cime/scripts/Tools/xmlquery
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python
++#!/usr/bin/python3.11
+ 
+ """
+ Allows querying variables from env_*xml files and listing all available variables.

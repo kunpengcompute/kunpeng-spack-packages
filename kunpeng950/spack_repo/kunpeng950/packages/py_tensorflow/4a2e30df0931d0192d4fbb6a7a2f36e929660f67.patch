@@ -1,0 +1,35 @@
+From 4a2e30df0931d0192d4fbb6a7a2f36e929660f67 Mon Sep 17 00:00:00 2001
+From: "William S. Moses" <wmoses@google.com>
+Date: Tue, 22 Jul 2025 21:09:02 -0700
+Subject: [PATCH] XLA: Fix method ambiguity
+
+PiperOrigin-RevId: 786119263
+---
+ third_party/xla/xla/debug_options_flags.cc | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/third_party/xla/xla/debug_options_flags.cc b/third_party/xla/xla/debug_options_flags.cc
+index b26476b3256875..81e686d3005bd9 100644
+--- a/third_party/xla/xla/debug_options_flags.cc
++++ b/third_party/xla/xla/debug_options_flags.cc
+@@ -2564,8 +2564,10 @@ xla::DebugOptions GetDebugOptionsFromFlags() {
+ }
+ 
+ FlagStatus GetFlagStatus(absl::string_view flag_name) {
++  // NOTE: The explicit internal constructor is needed as an explicitly typed
++  // variable to avoid a method ambiguity error when compiling with GCC.
+   static const absl::NoDestructor<absl::flat_hash_set<std::string>>
+-      kStableFlags({
++      kStableFlags(absl::flat_hash_set<std::string>{
+           // go/keep-sorted start
+           "xla_gpu_all_reduce_combine_threshold_bytes",
+           "xla_gpu_autotune_level",
+@@ -2584,7 +2586,7 @@ FlagStatus GetFlagStatus(absl::string_view flag_name) {
+           // go/keep-sorted end
+       });
+   static const absl::NoDestructor<absl::flat_hash_set<std::string>>
+-      kDeprecatedFlags({
++      kDeprecatedFlags(absl::flat_hash_set<std::string>{
+           // go/keep-sorted start
+           // go/keep-sorted end
+       });

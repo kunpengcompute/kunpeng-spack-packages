@@ -1,0 +1,34 @@
+--- a/dyn_em/module_big_step_utilities_em.F	2026-12-01 15:56:03.725787500 +0800
++++ b/dyn_em/module_big_step_utilities_em.F	2026-12-01 15:56:03.737787500 +0800
+@@ -2646,8 +2646,6 @@
+ #ifndef OPTIMIZE_CFL_TEST
+ ! This internal write is costly on newer Xeon processors because it breaks 
+ ! vectorization.  (J. Michalakes for L. Meadows at Intel, 12/13/2012)
+-           WRITE(temp,*)i,j,k,' vert_cfl,w,d(eta)=',vert_cfl,w(i,k,j),-1./rdnw(k)
+-           CALL wrf_debug ( 100 , TRIM(temp) )
+ #endif
+            if ( vert_cfl > 2. ) some = some + 1
+            rw_tend(i,k,j) = rw_tend(i,k,j)-sign(1.,w(i,k,j))*w_alpha*(vert_cfl-w_beta)*mut(i,j)
+@@ -2703,8 +2701,6 @@
+         if(cf_n .gt. cf_d*w_beta )then
+ #endif
+ #ifndef OPTIMIZE_CFL_TEST
+-           WRITE(temp,*)i,j,k,' vert_cfl,w,d(eta)=',vert_cfl,w(i,k,j),-1./rdnw(k)
+-           CALL wrf_debug ( 100 , TRIM(temp) )
+ #endif
+            if ( vert_cfl > 2. ) some = some + 1
+         endif
+@@ -2715,13 +2711,7 @@
+    IF ( some .GT. 0 ) THEN
+      CALL get_current_time_string( time_str )
+      CALL get_current_grid_name( grid_str )
+-     WRITE(temp,*)some,                                            &
+-            ' points exceeded cfl=2 in domain '//TRIM(grid_str)//' at time '//TRIM(time_str)//' hours'
+-     CALL wrf_debug ( 0 , TRIM(temp) )
+ #ifndef OPTIMIZE_CFL_TEST
+-     WRITE(temp,*)'MAX AT i,j,k: ',maxi,maxj,maxk,' vert_cfl,w,d(eta)=',max_vert_cfl, &
+-                             maxdub,maxdeta
+-     CALL wrf_debug ( 0 , TRIM(temp) )
+ #endif
+    ENDIF
+ 

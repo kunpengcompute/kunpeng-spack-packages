@@ -1,0 +1,10 @@
+--- a/ioapi/sortic.c	2026-09-07 11:19:43.512271090 +0800
++++ b/ioapi/sortic.c	2026-09-07 14:49:04.260271090 +0800
+@@ -44,6 +44,7 @@
+     SORTINC4(), SORTINC8()
+ ************************************************************************/
+ 
++#include  <stdlib.h>
+ #include  <string.h>
+ #include  <stdint.h>
+ #include "parms3.h"

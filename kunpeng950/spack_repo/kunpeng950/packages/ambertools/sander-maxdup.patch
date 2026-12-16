@@ -1,0 +1,11 @@
+--- a/AmberTools/src/sander/locmem.F90	2026-10-20 15:35:29.220328080 +0800
++++ b/AmberTools/src/sander/locmem.F90	2026-10-20 15:35:29.224328080 +0800
+@@ -151,7 +151,7 @@
+    
+    !     --- assign standard partition lengths ---
+    
+-   maxdup = 2000
++   maxdup = 20000
+    none = 0
+    ntbond = nbonh  + nbona + nbper
+    ntangl = ntheth + ntheta + ngper

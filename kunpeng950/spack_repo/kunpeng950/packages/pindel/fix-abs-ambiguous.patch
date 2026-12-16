@@ -1,0 +1,7 @@
+--- a/src/bddata.cpp
++++ b/src/bddata.cpp
+@@ -377,7 +377,7 @@
+                 if (Reads_RP[first].ChrNameA == Reads_RP[first].ChrNameB &&
+-                    abs(Reads_RP[first].PosA - Reads_RP[first].PosB) < 500)
++                    std::llabs(Reads_RP[first].PosA - Reads_RP[first].PosB) < 500)
+                     Reads_RP[first].Visited = true;

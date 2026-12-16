@@ -1,0 +1,25 @@
+--- a/src/70_gw/m_gwrdm.F90	2026-10-22 11:21:23.818316320 +0800
++++ b/src/70_gw/m_gwrdm.F90	2026-10-22 11:21:23.822316320 +0800
+@@ -179,8 +179,8 @@
+  fact=spin_fact*(one/(two_pi*two))
+ 
+  if (ib1/=1) then
+-   ABI_WARNING("Unable to compute the Galitskii-Migdal correlation energy because the first band was &
+-   &not included in bdgw interval. Restart the calculation starting bdgw from 1.")
++   ABI_WARNING("Unable to compute the Galitskii-Migdal correlation energy because the first band was "//&
++   &"not included in bdgw interval. Restart the calculation starting bdgw from 1.")
+  else
+    ! WARNING: Sigma_c(iv) produced from a previous integration at the screening stage, is numerically not much stable and introduces bumps.
+    ! Unfortunately, the Green's function times Sigma_c(iv) does not decay fast enough with iv to overcome the bumps. These bumps are
+--- a/src/78_effpot/m_spin_mover.F90
++++ b/src/78_effpot/m_spin_mover.F90
+@@ -285,8 +285,7 @@
+ 
+     ! read Spin and set as initial state
+     ierr =nf90_inq_varid(ncid, "S", varid)
+-    NCF_CHECK_MSG(ierr, "when reading S. Try using spin_init_state=3 option instead (specify spin_init_qpoint,&
+-      &  spin_init_rotate_axis and spin_init_orientation as needed).")
++    NCF_CHECK_MSG(ierr, "when reading S. Try using spin_init_state=3 option instead (specify spin_init_qpoint, spin_init_rotate_axis and spin_init_orientation as needed).")
+     
+     ierr = nf90_get_var(ncid=ncid, varid=varid, values=self%Stmp(:,:), start=(/1, 1, ntime/), count=(/3, nspin,1/))
+     NCF_CHECK_MSG(ierr, "when reading S from spin hist file")

@@ -1,0 +1,21 @@
+--- a/AmberTools/src/quick/src/modules/quick_basis_module.f90
++++ b/AmberTools/src/quick/src/modules/quick_basis_module.f90
+@@ -144,7 +144,17 @@
+    integer, dimension(bufferSize) :: bBuffer
+ 
+ logical, parameter ::  incoreInt =.false.! .true. !.false.
+-integer, parameter :: incoreSize = 100000000
++! SPACK PATCH (Kunpeng/BiSheng adaptation): the original value of
++! 100000000 declares ~1.6 GB of STATIC arrays (intIncore/aIncore/bIncore,
++! 100M elements each), which classic flang cannot handle ("translation
++! unit is too large ... ran out of source locations").  The in-core
++! integral caching that would use these buffers is disabled for good
++! (incoreInt is a false parameter above, every access is guarded by
++! "if (incoreInt)"), and the GPU branch of the very same declarations
++! already uses dimension(1).  Shrinking the dead buffers to 1 element is
++! therefore functionally equivalent; raise the value again (and re-raise
++! incoreInt) if the in-core feature is ever wanted.
++integer, parameter :: incoreSize = 1
+ integer incoreIndex
+ #if defined(GPU)
+ double precision, dimension(1) :: intIncore

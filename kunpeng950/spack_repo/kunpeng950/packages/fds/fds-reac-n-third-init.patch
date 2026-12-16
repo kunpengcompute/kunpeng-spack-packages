@@ -1,0 +1,10 @@
+--- a/Source/read.f90
++++ b/Source/read.f90
+@@ -4357,6 +4365,7 @@
+    RN%RAMP_CHI_R                = RAMP_CHI_R
+    RN%SOOT_YIELD                = SOOT_YIELD
+    RN%THIRD_BODY                = THIRD_BODY
++   RN%N_THIRD                   = 0
+ 
+    IF (RN%RAMP_CHI_R/='null') CALL GET_RAMP_INDEX(RN%RAMP_CHI_R,'TIME',RN%RAMP_CHI_R_INDEX)
+ 

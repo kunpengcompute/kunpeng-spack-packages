@@ -1,0 +1,4 @@
+&HEAD CHID='spack_test', TITLE='Spack Smoke Test' /
+&MESH IJK=4,4,4, XB=0.0,0.4,0.0,0.4,0.0,0.4 /
+&TIME T_END=1.0, DT=0.1 /
+&TAIL /

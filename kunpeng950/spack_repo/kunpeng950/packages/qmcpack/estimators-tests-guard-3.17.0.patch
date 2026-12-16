@@ -1,0 +1,12 @@
+diff --git a/src/Estimators/CMakeLists.txt b/src/Estimators/CMakeLists.txt
+index 9f76ac4cf..8e30d8881 100644
+--- a/src/Estimators/CMakeLists.txt
++++ b/src/Estimators/CMakeLists.txt
+@@ -47,4 +47,6 @@ endif()
+ target_include_directories(qmcestimators PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+ target_link_libraries(qmcestimators PUBLIC containers qmcham qmcparticle qmcutil)
+ 
+-add_subdirectory(tests)
++if(BUILD_UNIT_TESTS)
++  add_subdirectory(tests)
++endif()

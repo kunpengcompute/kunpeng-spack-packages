@@ -1,0 +1,15 @@
+diff --git a/cime/scripts/Tools/Makefile b/cime/scripts/Tools/Makefile
+index bd898f5f6..8ae84ae49 100644
+--- a/cime/scripts/Tools/Makefile
++++ b/cime/scripts/Tools/Makefile
+@@ -608,7 +608,9 @@ endif
+ 
+ 
+ # System libraries (netcdf, mpi, pnetcdf, esmf, trilinos, etc.)
+-ifeq (,$(findstring netcdf,$(SLIBS)))
++# Match the actual library token, not the substring: -lpnetcdf (parallel-netcdf,
++# which does not provide the serial netcdf API) must not suppress -lnetcdf.
++ifeq (,$(findstring -lnetcdf,$(SLIBS)))
+   ifeq ($(NETCDF_SEPARATE), FALSE)
+     SLIBS += -L$(LIB_NETCDF) -lnetcdff -lnetcdf
+   else ifeq ($(NETCDF_SEPARATE), TRUE)

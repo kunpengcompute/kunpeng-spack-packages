@@ -1,0 +1,43 @@
+--- meep-1.1.1/src/bands.cpp.orig	2026-09-02 14:55:52.423961290 +0800
++++ meep-1.1.1/src/bands.cpp	2026-09-02 14:56:46.239961290 +0800
+@@ -466,9 +466,12 @@
+       }
+   
+   double min_err = harminv_get_freq_error(hd, fsort[0]);
+-  double max_amp = abs(harminv_get_amplitude(hd, 0));
++  harminv_complex hc_amp;
++  harminv_get_amplitude(&hc_amp, hd, 0);
++  double max_amp = abs(hc_amp);
+   for (int i = 1; i < nf; ++i) {
+-    double amp = abs(harminv_get_amplitude(hd, i));
++    harminv_get_amplitude(&hc_amp, hd, i);
++    double amp = abs(hc_amp);
+     if (max_amp < amp)
+       max_amp = amp;
+   }
+@@ -477,7 +480,8 @@
+     for (int i = 0; i < nf; ++i) {
+       double f = abs(harminv_get_freq(hd, fsort[i]) / dt);
+       double err = harminv_get_freq_error(hd, fsort[i]);
+-      double amp = abs(harminv_get_amplitude(hd, fsort[i]));
++      harminv_get_amplitude(&hc_amp, hd, fsort[i]);
++      double amp = abs(hc_amp);
+       if (f >= fmin && f <= fmax
+ 	  && abs(harminv_get_Q(hd, fsort[i])) > Q_thresh
+ 	  && err < err_thresh
+@@ -536,10 +540,13 @@
+       }
+   
+   for (int i = 0; i < nf; ++i) {
+-    complex<double> freq = harminv_get_omega(hd, fsort[i]) / (2*pi*dt);
++    harminv_complex hc_omega;
++    harminv_get_omega(&hc_omega, hd, fsort[i]);
++    complex<double> freq = hc_omega / (2*pi*dt);
+     freq_re[i] = abs(real(freq));
+     freq_im[i] = imag(freq);
+-    amps[i] = harminv_get_amplitude(hd, fsort[i]);
++    harminv_get_amplitude(&hc_amp, hd, fsort[i]);
++    amps[i] = hc_amp;
+     if (errors)
+       errors[i] = harminv_get_freq_error(hd, fsort[i]);
+   }

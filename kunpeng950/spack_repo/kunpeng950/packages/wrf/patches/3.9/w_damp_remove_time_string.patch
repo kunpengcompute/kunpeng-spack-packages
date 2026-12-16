@@ -1,0 +1,11 @@
+--- a/dyn_em/module_big_step_utilities_em.F	2026-12-03 12:43:23.269787500 +0800
++++ b/dyn_em/module_big_step_utilities_em.F	2026-12-03 12:43:23.269787500 +0800
+@@ -2709,8 +2709,6 @@
+      ENDDO
+    ENDIF
+    IF ( some .GT. 0 ) THEN
+-     CALL get_current_time_string( time_str )
+-     CALL get_current_grid_name( grid_str )
+ #ifndef OPTIMIZE_CFL_TEST
+ #endif
+    ENDIF

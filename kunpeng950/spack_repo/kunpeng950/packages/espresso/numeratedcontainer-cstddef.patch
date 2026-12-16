@@ -1,0 +1,9 @@
+--- a/src/utils/include/utils/NumeratedContainer.hpp
++++ b/src/utils/include/utils/NumeratedContainer.hpp
+@@ -23,6 +23,7 @@
+  */
+ 
+ #include <cassert>
++#include <cstddef>
+ #include <set>
+ #include <unordered_map>

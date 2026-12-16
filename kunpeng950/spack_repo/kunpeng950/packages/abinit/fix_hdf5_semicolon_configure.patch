@@ -1,0 +1,18 @@
+--- a/configure
++++ b/configure
+@@ -39984,7 +39984,14 @@
+ 
+     { $as_echo "$as_me:${as_lineno-$LINENO}: checking for HDF5 extra dependencies" >&5
+ $as_echo_n "checking for HDF5 extra dependencies... " >&6; }
+-    sd_hdf5_libs_extra=`${sd_hdf5_h5cc} -showconfig | grep 'Extra libraries: ' | sed -e 's/.*Extra libraries: //'`
++    sd_hdf5_libs_extra_raw=`${sd_hdf5_h5cc} -showconfig | grep 'Extra libraries: ' | sed -e 's/.*Extra libraries: //'`
++    sd_hdf5_libs_extra=""
++    for _lib in $(echo "$sd_hdf5_libs_extra_raw" | tr ';' ' '); do
++      case "$_lib" in
++        */*) sd_hdf5_libs_extra="$sd_hdf5_libs_extra $_lib" ;;
++        *)   sd_hdf5_libs_extra="$sd_hdf5_libs_extra -l$_lib" ;;
++      esac
++    done
+     if test "${sd_hdf5_libs_extra}" = ""; then
+       { $as_echo "$as_me:${as_lineno-$LINENO}: result: none" >&5
+ $as_echo "none" >&6; }

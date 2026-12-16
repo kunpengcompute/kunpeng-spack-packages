@@ -1,0 +1,39 @@
+diff --git a/src/cpl/mct/rof_import_export.F90 b/src/cpl/mct/rof_import_export.F90
+index cfcb4b4..ecf3443 100644
+--- a/components/rtm/src/cpl/mct/rof_import_export.F90
++++ b/components/rtm/src/cpl/mct/rof_import_export.F90
+@@ -35,7 +35,7 @@ contains
+     !
+     ! ARGUMENTS:
+     real(r8), intent(inout) :: x2r(:,:)         
+-    real(r8), intent(out)   :: totrunin( runoff%begr: ,: ) 
++    real(r8), intent(out)   :: totrunin(:, :) 
+     !
+     ! LOCAL VARIABLES
+     integer :: n2, n, nt, ix, iy
+diff --git a/src/cpl/nuopc/rof_import_export.F90 b/src/cpl/nuopc/rof_import_export.F90
+index 4312a30..576528b 100644
+--- a/components/rtm/src/cpl/nuopc/rof_import_export.F90
++++ b/components/rtm/src/cpl/nuopc/rof_import_export.F90
+@@ -166,7 +166,7 @@ contains
+ 
+     ! input/output variables
+     type(ESMF_GridComp)   :: gcomp
+-    real(r8), intent(out) :: totrunin( runoff%begr: ,: )
++    real(r8), intent(out) :: totrunin(:, :)
+     integer , intent(out) :: rc
+ 
+     ! Local variables
+diff --git a/src/riverroute/RtmMod.F90 b/src/riverroute/RtmMod.F90
+index 9b24114..51f00e2 100644
+--- a/components/rtm/src/riverroute/RtmMod.F90
++++ b/components/rtm/src/riverroute/RtmMod.F90
+@@ -1029,7 +1029,7 @@ contains
+ !
+ ! !ARGUMENTS:
+     implicit none
+-    real(r8),         intent(inout) :: totrunin( runoff%begr: ,: )  ! cell tracer lnd forcing on rtm grid (mm/s)
++    real(r8),         intent(inout) :: totrunin(:, :)  ! cell tracer lnd forcing on rtm grid (mm/s)
+     logical ,         intent(in)    :: rstwr          ! true => write restart file this step
+     logical ,         intent(in)    :: nlend          ! true => end of run on this step
+     character(len=*), intent(in)    :: rdate          ! restart file time stamp for name

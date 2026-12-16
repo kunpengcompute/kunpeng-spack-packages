@@ -1,0 +1,83 @@
+--- a/config.h	2009-10-11 00:00:22.000000000 +0800
++++ b/config.h	2026-09-01 09:00:17.156271090 +0800
+@@ -156,5 +156,6 @@
+ 
+ /* Define as `fork' if `vfork' does not work. */
+ /* #undef vfork */
++#define __AARCH64__ 1
+ 
+ #endif
+--- a/elf.cpp	2009-10-11 00:00:21.000000000 +0800
++++ elf.cpp	2026-09-01 09:07:52.384271090 +0800
+@@ -1175,10 +1175,10 @@
+ 	  << setw(8) << gcnt << " "
+ 	  << setw(8) << (double)cnt / (double)gcnt << "\n";
+ 
+-      map<int,int>::iterator i = chr_cnt.begin();
+-      while ( i != chr_cnt.end() )
++      map<int,int>::iterator it = chr_cnt.begin();
++      while ( it != chr_cnt.end() )
+ 	{
+-	  int c = i->first;
++	  int c = it->first;
+ 	  int x = chr_cnt.find( c )->second;
+ 	  int y = chr_gcnt.find( c )->second;
+ 	  
+@@ -1189,7 +1189,7 @@
+ 	      << setw(8) << y << " "
+ 	      << setw(8) << (double)x / (double)y << "\n";
+ 	  
+-	  ++i;
++	  ++it;
+ 	}
+       
+     }
+--- a/idhelp.cpp	2009-10-11 00:00:22.000000000 +0800
++++ b/idhelp.cpp	2026-09-01 09:13:19.884271090 +0800
+@@ -772,12 +772,12 @@
+       for (int j = 0 ; j < jointField.size(); j++ )
+ 	{
+ 	  set<IDField*> & jf = jointField[j];
+-	  set<IDField*>::iterator j = jf.begin();
++	  set<IDField*>::iterator jt = jf.begin();
+ 	  PP->printLOG(" { ");
+-	  while ( j != jf.end() )
++	  while ( jt != jf.end() )
+ 	    {
+-	      PP->printLOG( (*j)->name + " " );
+-	      ++j;
++	      PP->printLOG( (*jt)->name + " " );
++	      ++jt;
+ 	    }
+ 	  PP->printLOG(" }");
+ 	}
+--- a/Rsrv.h	2009-10-11 00:00:22.000000000 +0800
++++ b/Rsrv.h	2026-09-01 09:16:43.808271090 +0800
+@@ -315,7 +315,7 @@
+ /* #undef SWAPEND */
+ #elif defined BS_BIG_ENDIAN
+ #define SWAPEND 1
+-#elif __ia64__ || __i386__ || __x86_64__ /* take a guess based on the architecture (Intel-like) */
++#elif __AARCH64__ia64__ || __i386__ || __x86_64__ /* take a guess based on the architecture (Intel-like) */
+ #define __LITTLE_ENDIAN__ 1
+ #elif __ppc__ || __ppc64__ /* any ppc */
+ #define __BIG_ENDIAN__ 1
+--- a/sets.cpp	2009-10-11 00:00:20.000000000 +0800
++++ b/sets.cpp	2026-09-01 09:19:51.928271090 +0800
+@@ -768,11 +768,11 @@
+       //////////////////////////////////////////////
+       // Reset original missing status
+ 
+-      vector<Individual*>::iterator i = PP->sample.begin();
+-      while ( i != PP->sample.end() )
++      vector<Individual*>::iterator it = PP->sample.begin();
++      while ( it != PP->sample.end() )
+ 	{
+-	  (*i)->missing = (*i)->flag;
+-	  ++i;
++	  (*it)->missing = (*it)->flag;
++	  ++it;
+ 	}
+ 
+       ////////////////////////////////////////////////
+

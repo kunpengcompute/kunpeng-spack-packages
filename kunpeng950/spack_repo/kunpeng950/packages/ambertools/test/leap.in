@@ -1,0 +1,7 @@
+# Build a capped alanine dipeptide (NALA-CALA) topology with tleap.
+# AmberTools smoke test: force field loading + topology/coordinate generation.
+source leaprc.protein.ff14SB
+seq = sequence { NALA CALA }
+saveamberparm seq ala.parm7 ala.rst7
+savepdb seq ala.pdb
+quit

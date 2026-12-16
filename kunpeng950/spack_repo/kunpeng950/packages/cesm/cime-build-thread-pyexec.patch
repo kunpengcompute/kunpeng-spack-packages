@@ -1,0 +1,36 @@
+diff --git a/cime/scripts/lib/CIME/build.py b/cime/scripts/lib/CIME/build.py
+index ca28ec039..80db31ef0 100644
+--- a/cime/scripts/lib/CIME/build.py
++++ b/cime/scripts/lib/CIME/build.py
+@@ -1,7 +1,7 @@
+ """
+ functions for building CIME models
+ """
+-import glob, shutil, time, threading, subprocess, imp
++import glob, shutil, time, threading, subprocess, imp, sys
+ from CIME.XML.standard_module_setup  import *
+ from CIME.utils                 import get_model, analyze_build_log, stringify_bool, run_and_log_case_status, get_timestamp, run_sub_or_cmd, run_cmd, get_batch_script_for_job, gzip_existing_file, safe_copy, check_for_python, get_logging_options
+ from CIME.provenance            import save_build_provenance as save_build_provenance_sub
+@@ -152,8 +152,8 @@ def _build_model(build_threaded, exeroot, incroot, complist,
+         logger.info("Building {} from {}/buildexe with output to {} ".format(cime_model, config_dir, file_build))
+ 
+         with open(file_build, "w") as fd:
+-            stat = run_cmd("{}/buildexe {} {} {} "
+-                       .format(config_dir, caseroot, libroot, bldroot),
++            stat = run_cmd("{} {}/buildexe {} {} {} "
++                       .format(sys.executable, config_dir, caseroot, libroot, bldroot),
+                        from_dir=bldroot,  arg_stdout=fd,
+                        arg_stderr=subprocess.STDOUT)[0]
+ 
+@@ -449,8 +449,9 @@ def _build_model_thread(config_dir, compclass, compname, caseroot, libroot, bldr
+         cmd = os.path.join(config_dir, "buildlib")
+         expect(os.path.isfile(cmd), "Could not find buildlib for {}".format(compname))
+ 
+-    compile_cmd = "MODEL={compclass} COMP_CLASS={compclass} COMP_NAME={compname} {cmd} {caseroot} {libroot} {bldroot} ".\
+-        format(compclass=compclass, compname=compname, cmd=cmd, caseroot=caseroot, libroot=libroot, bldroot=bldroot)
++    compile_cmd = "MODEL={compclass} COMP_CLASS={compclass} COMP_NAME={compname} {python} {cmd} {caseroot} {libroot} {bldroot} ". \
++        format(compclass=compclass, compname=compname, python=sys.executable, cmd=cmd,
++               caseroot=caseroot, libroot=libroot, bldroot=bldroot)
+     if get_model() != "ufs":
+         compile_cmd = "SMP={} {}".format(stringify_bool(smp), compile_cmd)
+ 

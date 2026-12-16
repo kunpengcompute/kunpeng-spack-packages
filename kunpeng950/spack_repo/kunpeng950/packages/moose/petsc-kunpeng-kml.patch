@@ -1,0 +1,10 @@
+--- a/scripts/configure_petsc.sh
++++ b/scripts/configure_petsc.sh
+@@ -104,7 +104,6 @@
+       --with-strict-petscerrorcode=1 \
+       --with-shared-libraries=1 \
+       --with-sowing=0 \
+-      --download-fblaslapack=1 \
+       --download-hpddm=1 \
+       --download-hypre=1 \
+       --download-metis=1 \

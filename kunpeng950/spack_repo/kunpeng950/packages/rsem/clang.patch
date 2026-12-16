@@ -1,0 +1,13 @@
+--- a/Makefile	2020-02-15 03:21:41.000000000 +0800
++++ b/Makefile	2026-07-09 09:18:33.639775320 +0800
+@@ -11,8 +11,8 @@
+ BOOST = .
+ 
+ # Compilation variables
+-CXX = g++
+-CXXFLAGS = -std=gnu++98 -Wall -I. -I$(BOOST) -I$(SAMTOOLS)/$(HTSLIB)
++CXX = clang++
++CXXFLAGS = -std=gnu++98 -Wall -I. -I$(BOOST) -I$(SAMTOOLS)/$(HTSLIB) -mcpu=tsv110 -march=armv8.2-a
+ CPPFLAGS =
+ 
+ LDFLAGS =

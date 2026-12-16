@@ -1,0 +1,16 @@
+--- a/cmake/PythonBuildConfig.cmake	2026-10-13 15:13:06.028328080 +0800
++++ b/cmake/PythonBuildConfig.cmake	2026-10-13 15:13:06.044328080 +0800
+@@ -131,7 +131,12 @@
+ 		set(PY_INTERP_FOR_RELATIVE_PYTHONPATH ${PYTHON_EXECUTABLE} CACHE INTERNAL "The python interpreter used to run the PREFIX_RELATIVE_PYTHONPATH check" FORCE)
+ 	endif()
+ 			
+-	set(PYTHONPATH_SET_CMD "\"PYTHONPATH=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_POSTFIX}${PREFIX_RELATIVE_PYTHONPATH}\"")
++	# SPACK PATCH (Kunpeng/BiSheng adaptation): keep the inherited
++	# PYTHONPATH.  Under spack, setuptools/numpy are provided via the
++	# build environment PYTHONPATH (not in the interpreter's own
++	# site-packages), so replacing it makes the install-time
++	# `setup.py install` of pytraj fail with "No module named setuptools".
++	set(PYTHONPATH_SET_CMD "\"PYTHONPATH=\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_POSTFIX}${PREFIX_RELATIVE_PYTHONPATH}:\$ENV{PYTHONPATH}\"")
+ 	
+ 	# argument to force Python packages to get installed into the Amber install dir
+ 	set(PYTHON_PREFIX_ARG \"--prefix=\${CMAKE_INSTALL_PREFIX_BS}\")

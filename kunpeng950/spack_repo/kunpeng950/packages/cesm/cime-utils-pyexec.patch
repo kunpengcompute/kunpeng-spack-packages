@@ -1,0 +1,21 @@
+diff --git a/cime/scripts/lib/CIME/utils.py b/cime/scripts/lib/CIME/utils.py
+index bb9bb9211..606bd9043 100644
+--- a/cime/scripts/lib/CIME/utils.py
++++ b/cime/scripts/lib/CIME/utils.py
+@@ -432,6 +432,16 @@ def run_sub_or_cmd(cmd, cmdargs, subname, subargs, logfile=None, case=None,
+         case.flush()
+ 
+     fullcmd = cmd
++    # Component buildlib scripts that lack a 'buildlib' subroutine are run
++    # via their shebang ("#!/usr/bin/env python"), which resolves through
++    # PATH -- on this system that is python 3.12, where CIME 5.8 breaks
++    # ('imp' removed, six.moves, ...).  Force the interpreter this process
++    # is running under (python3.11, selected by the spack recipe) instead.
++    if os.path.isfile(cmd):
++        with open(cmd, "rb") as _fd:
++            _shebang = _fd.readline()
++        if _shebang.startswith(b"#!") and b"python" in _shebang:
++            fullcmd = "{} {}".format(sys.executable, cmd)
+     if isinstance(cmdargs, list):
+         for arg in cmdargs:
+             fullcmd += " " + str(arg)

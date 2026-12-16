@@ -1,0 +1,10 @@
+--- a/src/script_interface/CMakeLists.txt	2026-11-30 14:21:06.629520340 +0800
++++ b/src/script_interface/CMakeLists.txt	2026-11-30 14:21:06.649520340 +0800
+@@ -54,4 +54,6 @@
+ target_include_directories(Espresso_script_interface
+                            PUBLIC ${CMAKE_SOURCE_DIR}/src)
+ 
+-add_subdirectory(tests)
++if(WITH_TESTS)
++  add_subdirectory(tests)
++endif(WITH_TESTS)

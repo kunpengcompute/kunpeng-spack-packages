@@ -1,0 +1,1292 @@
+diff --git a/components/clm/src/biogeochem/CNDriverMod.F90 b/components/clm/src/biogeochem/CNDriverMod.F90
+--- a/components/clm/src/biogeochem/CNDriverMod.F90
++++ b/components/clm/src/biogeochem/CNDriverMod.F90
+@@ -189,9 +189,9 @@
+     logical                                 , intent(in)    :: dribble_crophrv_xsmrpool_2atm
+     !
+     ! !LOCAL VARIABLES:
+-    real(r8):: cn_decomp_pools(:, :, :)
+-    real(r8):: p_decomp_cpool_loss(:, :, :) !potential C loss from one pool to another
+-    real(r8):: pmnf_decomp_cascade(:, :, :) !potential mineral N flux, from one pool to another
++    real(r8):: cn_decomp_pools(bounds%begc:bounds%endc,1:nlevdecomp,1:ndecomp_pools)
++    real(r8):: p_decomp_cpool_loss(bounds%begc:bounds%endc,1:nlevdecomp,1:ndecomp_cascade_transitions) !potential C loss from one pool to another
++    real(r8):: pmnf_decomp_cascade(bounds%begc:bounds%endc,1:nlevdecomp,1:ndecomp_cascade_transitions) !potential mineral N flux, from one pool to another
+     real(r8):: arepr(bounds%begp:bounds%endp) ! reproduction allocation coefficient (only used for use_crop)
+     real(r8):: aroot(bounds%begp:bounds%endp) ! root allocation coefficient (only used for use_crop)
+     integer :: begp,endp
+diff --git a/components/clm/src/biogeochem/CNFUNMod.F90 b/components/clm/src/biogeochem/CNFUNMod.F90
+--- a/components/clm/src/biogeochem/CNFUNMod.F90
++++ b/components/clm/src/biogeochem/CNFUNMod.F90
+@@ -282,39 +282,39 @@
+   real(r8)  :: dn_retrans                                            ! Increment of N                        (gN/m2)
+   real(r8)  :: dnpp                                                  ! Increment of NPP                      (gC/m2)
+   real(r8)  :: dnpp_retrans                                          ! Increment of NPP                      (gC/m2)
+-  real(r8)  :: rootc_dens(:, :)      ! the root carbon density               (gC/m2)
++  real(r8)  :: rootc_dens(bounds%begp:bounds%endp,1:nlevdecomp)      ! the root carbon density               (gC/m2)
+   real(r8)  :: rootC(bounds%begp:bounds%endp)                        ! root biomass                          (gC/m2)
+-  real(r8)  :: permyc(:, :)                ! the arrary for the ECM and AM ratio   (-) 
+-  real(r8)  :: kc_active(:, :)             ! the kc_active parameter               (gC/m2)
+-  real(r8)  :: kn_active(:, :)             ! the kn_active parameter               (gC/m2)
++  real(r8)  :: permyc(bounds%begp:bounds%endp,1:nstp)                ! the arrary for the ECM and AM ratio   (-) 
++  real(r8)  :: kc_active(bounds%begp:bounds%endp,1:nstp)             ! the kc_active parameter               (gC/m2)
++  real(r8)  :: kn_active(bounds%begp:bounds%endp,1:nstp)             ! the kn_active parameter               (gC/m2)
+   real(r8)  :: availc_pool(bounds%begp:bounds%endp)                  ! The avaible C pool for allocation     (gC/m2)
+   real(r8)  :: plantN(bounds%begp:bounds%endp)                       ! Plant N                               (gN/m2)
+   real(r8)  :: plant_ndemand_pool(bounds%begp:bounds%endp)           ! The N demand pool                     (gN/m2)
+-  real(r8)  :: plant_ndemand_pool_step(:, :)   ! the N demand pool                     (gN/m2)
+-  real(r8)  :: leafn_step(:, :)            ! N loss based for deciduous trees      (gN/m2)
+-  real(r8)  :: leafn_retrans_step(:, :)    ! N loss based for deciduous trees      (gN/m2) 
++  real(r8)  :: plant_ndemand_pool_step(bounds%begp:bounds%endp,1:nstp)   ! the N demand pool                     (gN/m2)
++  real(r8)  :: leafn_step(bounds%begp:bounds%endp,1:nstp)            ! N loss based for deciduous trees      (gN/m2)
++  real(r8)  :: leafn_retrans_step(bounds%begp:bounds%endp,1:nstp)    ! N loss based for deciduous trees      (gN/m2) 
+   real(r8)  :: litterfall_n(bounds%begp:bounds%endp)                 ! N loss based on the leafc to litter   (gN/m2)  
+-  real(r8)  :: litterfall_n_step(:, :)       ! N loss based on the leafc to litter   (gN/m2)
+-  real(r8)  :: litterfall_c_step(:, :)       ! N loss based on the leafc to litter   (gN/m2)
+-  real(r8)  :: tc_soisno(:, :)       ! Soil temperature            (degrees Celsius)
+-  real(r8)  :: npp_remaining(:, :)         ! A temporary variable for npp_remaining(gC/m2) 
+-  real(r8)  :: n_passive_step(:, :)        ! N taken up by transpiration at substep(gN/m2)
++  real(r8)  :: litterfall_n_step(bounds%begp:bounds%endp,1:nstp)       ! N loss based on the leafc to litter   (gN/m2)
++  real(r8)  :: litterfall_c_step(bounds%begp:bounds%endp,1:nstp)       ! N loss based on the leafc to litter   (gN/m2)
++  real(r8)  :: tc_soisno(bounds%begc:bounds%endc,1:nlevdecomp)       ! Soil temperature            (degrees Celsius)
++  real(r8)  :: npp_remaining(bounds%begp:bounds%endp,1:nstp)         ! A temporary variable for npp_remaining(gC/m2) 
++  real(r8)  :: n_passive_step(bounds%begp:bounds%endp,1:nstp)        ! N taken up by transpiration at substep(gN/m2)
+   real(r8)  :: n_passive_acc(bounds%begp:bounds%endp)                ! N acquired by passive uptake          (gN/m2)
+-  real(r8)  :: cost_retran(:, :)     ! cost of retran                        (gC/gN)
+-  real(r8)  :: cost_fix(:, :)        ! cost of fixation                      (gC/gN)
+-  real(r8)  :: cost_resis(:, :)      ! cost of resis                         (gC/gN)
+-  real(r8)  :: cost_res_resis(:, :)  ! The cost of resis                     (gN/gC)
+-  real(r8)  :: n_fix_acc(:, :)             ! N acquired by fixation                (gN/m2)
++  real(r8)  :: cost_retran(bounds%begp:bounds%endp,1:nlevdecomp)     ! cost of retran                        (gC/gN)
++  real(r8)  :: cost_fix(bounds%begp:bounds%endp,1:nlevdecomp)        ! cost of fixation                      (gC/gN)
++  real(r8)  :: cost_resis(bounds%begp:bounds%endp,1:nlevdecomp)      ! cost of resis                         (gC/gN)
++  real(r8)  :: cost_res_resis(bounds%begp:bounds%endp,1:nlevdecomp)  ! The cost of resis                     (gN/gC)
++  real(r8)  :: n_fix_acc(bounds%begp:bounds%endp,1:nstp)             ! N acquired by fixation                (gN/m2)
+   real(r8)  :: n_fix_acc_total(bounds%begp:bounds%endp)              ! N acquired by fixation                (gN/m2)
+-  real(r8)  :: npp_fix_acc(:, :)           ! Amount of NPP used by fixation        (gC/m2)
++  real(r8)  :: npp_fix_acc(bounds%begp:bounds%endp,1:nstp)           ! Amount of NPP used by fixation        (gC/m2)
+   real(r8)  :: npp_fix_acc_total(bounds%begp:bounds%endp)            ! Amount of NPP used by fixation        (gC/m2)
+-  real(r8)  :: n_retrans_acc(:, :)         ! N acquired by retranslocation         (gN/m2)
++  real(r8)  :: n_retrans_acc(bounds%begp:bounds%endp,1:nstp)         ! N acquired by retranslocation         (gN/m2)
+   real(r8)  :: n_retrans_acc_total(bounds%begp:bounds%endp)          ! N acquired by retranslocation         (gN/m2)
+-  real(r8)  :: free_nretrans_acc(:, :)     ! N acquired by retranslocation         (gN/m2)
+-  real(r8)  :: npp_retrans_acc(:, :)       ! NPP used for the extraction           (gC/m2)
++  real(r8)  :: free_nretrans_acc(bounds%begp:bounds%endp,1:nstp)     ! N acquired by retranslocation         (gN/m2)
++  real(r8)  :: npp_retrans_acc(bounds%begp:bounds%endp,1:nstp)       ! NPP used for the extraction           (gC/m2)
+   real(r8)  :: npp_retrans_acc_total(bounds%begp:bounds%endp)        ! NPP used for the extraction           (gC/m2)
+-  real(r8)  :: nt_uptake(:, :)             ! N uptake from retrans, active, and fix(gN/m2)
+-  real(r8)  :: npp_uptake(:, :)            ! NPP used by the uptakes               (gC/m2)
++  real(r8)  :: nt_uptake(bounds%begp:bounds%endp,1:nstp)             ! N uptake from retrans, active, and fix(gN/m2)
++  real(r8)  :: npp_uptake(bounds%begp:bounds%endp,1:nstp)            ! NPP used by the uptakes               (gC/m2)
+ 
+   !----------NITRIF_DENITRIF-------------!
+ 
+@@ -322,47 +322,47 @@
+   real(r8)  :: sminn_nh4_diff                                        ! A temporary limit for N uptake                  (gN/m2)
+   real(r8)  :: active_no3_limit1                                     ! A temporary limit for N uptake                  (gN/m2)
+   real(r8)  :: active_nh4_limit1                                     ! A temporary limit for N uptake                  (gN/m2)
+-  real(r8)  :: cost_active_no3(:, :) ! cost of mycorrhizal                             (gC/gN)
+-  real(r8)  :: cost_active_nh4(:, :) ! cost of mycorrhizal                             (gC/gN)
+-  real(r8)  :: cost_nonmyc_no3(:, :) ! cost of nonmyc                                  (gC/gN)
+-  real(r8)  :: cost_nonmyc_nh4(:, :) ! cost of nonmyc                                  (gC/gN)
++  real(r8)  :: cost_active_no3(bounds%begp:bounds%endp,1:nlevdecomp) ! cost of mycorrhizal                             (gC/gN)
++  real(r8)  :: cost_active_nh4(bounds%begp:bounds%endp,1:nlevdecomp) ! cost of mycorrhizal                             (gC/gN)
++  real(r8)  :: cost_nonmyc_no3(bounds%begp:bounds%endp,1:nlevdecomp) ! cost of nonmyc                                  (gC/gN)
++  real(r8)  :: cost_nonmyc_nh4(bounds%begp:bounds%endp,1:nlevdecomp) ! cost of nonmyc                                  (gC/gN)
+ 
+-  real(r8)  :: sminn_no3_conc(:, :)             ! Concentration of no3 in soil water (gN/gH2O)
+-  real(r8)  :: sminn_no3_conc_step(:, :, :) ! A temporary variable for soil mineral N (gN/gH2O)
+-  real(r8)  :: sminn_no3_layer(:, :)            ! Available no3 in each soil layer (gN/m2)
+-  real(r8)  :: sminn_no3_layer_step(:, :, :)! A temporary variable for soil no3 (gN/m2) 
+-  real(r8)  :: sminn_no3_uptake(:, :, :)    ! A temporary variable for soil mineral N (gN/m2/s)
+-  real(r8)  :: sminn_nh4_conc(:, :)             ! Concentration of nh4 in soil water (gN/gH2O)
+-  real(r8)  :: sminn_nh4_conc_step(:, :, :) ! A temporary variable for soil mineral N (gN/gH2O)
+-  real(r8)  :: sminn_nh4_layer(:, :)            ! Available nh4 in each soil layer (gN/m2)
+-  real(r8)  :: sminn_nh4_layer_step(:, :, :)! A temporary variable for soil mineral N (gN/m2)
+-  real(r8)  :: sminn_nh4_uptake(:, :, :)    ! A temporary variable for soil mineral N (gN/m2/s)
++  real(r8)  :: sminn_no3_conc(bounds%begc:bounds%endc,1:nlevdecomp)             ! Concentration of no3 in soil water (gN/gH2O)
++  real(r8)  :: sminn_no3_conc_step(bounds%begp:bounds%endp,1:nlevdecomp,1:nstp) ! A temporary variable for soil mineral N (gN/gH2O)
++  real(r8)  :: sminn_no3_layer(bounds%begc:bounds%endc,1:nlevdecomp)            ! Available no3 in each soil layer (gN/m2)
++  real(r8)  :: sminn_no3_layer_step(bounds%begp:bounds%endp,1:nlevdecomp,1:nstp)! A temporary variable for soil no3 (gN/m2) 
++  real(r8)  :: sminn_no3_uptake(bounds%begp:bounds%endp,1:nlevdecomp,1:nstp)    ! A temporary variable for soil mineral N (gN/m2/s)
++  real(r8)  :: sminn_nh4_conc(bounds%begc:bounds%endc,1:nlevdecomp)             ! Concentration of nh4 in soil water (gN/gH2O)
++  real(r8)  :: sminn_nh4_conc_step(bounds%begp:bounds%endp,1:nlevdecomp,1:nstp) ! A temporary variable for soil mineral N (gN/gH2O)
++  real(r8)  :: sminn_nh4_layer(bounds%begc:bounds%endc,1:nlevdecomp)            ! Available nh4 in each soil layer (gN/m2)
++  real(r8)  :: sminn_nh4_layer_step(bounds%begp:bounds%endp,1:nlevdecomp,1:nstp)! A temporary variable for soil mineral N (gN/m2)
++  real(r8)  :: sminn_nh4_uptake(bounds%begp:bounds%endp,1:nlevdecomp,1:nstp)    ! A temporary variable for soil mineral N (gN/m2/s)
+ 
+-  real(r8)  :: active_no3_uptake1(:, :)         ! no3 mycorrhizal uptake (gN/m2)
+-  real(r8)  :: active_nh4_uptake1(:, :)         ! nh4 mycorrhizal uptake (gN/m2) 
+-  real(r8)  :: nonmyc_no3_uptake1(:, :)         ! no3 non-mycorrhizal uptake (gN/m2) 
+-  real(r8)  :: nonmyc_nh4_uptake1(:, :)         ! nh4 non-mycorrhizal uptake (gN/m2) 
+-  real(r8)  :: active_no3_uptake2(:, :)         ! no3 mycorrhizal uptake (gN/m2) 
+-  real(r8)  :: active_nh4_uptake2(:, :)         ! nh4 mycorrhizal uptake (gN/m2) 
+-  real(r8)  :: nonmyc_no3_uptake2(:, :)         ! no3 non-mycorrhizal uptake (gN/m2) 
+-  real(r8)  :: nonmyc_nh4_uptake2(:, :)         ! nh4 non-mycorrhizal uptake (gN/m2) 
++  real(r8)  :: active_no3_uptake1(bounds%begp:bounds%endp,1:nlevdecomp)         ! no3 mycorrhizal uptake (gN/m2)
++  real(r8)  :: active_nh4_uptake1(bounds%begp:bounds%endp,1:nlevdecomp)         ! nh4 mycorrhizal uptake (gN/m2) 
++  real(r8)  :: nonmyc_no3_uptake1(bounds%begp:bounds%endp,1:nlevdecomp)         ! no3 non-mycorrhizal uptake (gN/m2) 
++  real(r8)  :: nonmyc_nh4_uptake1(bounds%begp:bounds%endp,1:nlevdecomp)         ! nh4 non-mycorrhizal uptake (gN/m2) 
++  real(r8)  :: active_no3_uptake2(bounds%begp:bounds%endp,1:nlevdecomp)         ! no3 mycorrhizal uptake (gN/m2) 
++  real(r8)  :: active_nh4_uptake2(bounds%begp:bounds%endp,1:nlevdecomp)         ! nh4 mycorrhizal uptake (gN/m2) 
++  real(r8)  :: nonmyc_no3_uptake2(bounds%begp:bounds%endp,1:nlevdecomp)         ! no3 non-mycorrhizal uptake (gN/m2) 
++  real(r8)  :: nonmyc_nh4_uptake2(bounds%begp:bounds%endp,1:nlevdecomp)         ! nh4 non-mycorrhizal uptake (gN/m2) 
+   real(r8)  :: n_am_no3_acc(bounds%begp:bounds%endp)                            ! AM no3 uptake (gN/m2)
+   real(r8)  :: n_am_nh4_acc(bounds%begp:bounds%endp)                            ! AM nh4 uptake (gN/m2)
+   real(r8)  :: n_ecm_no3_acc(bounds%begp:bounds%endp)                           ! ECM no3 uptake (gN/m2)
+   real(r8)  :: n_ecm_nh4_acc(bounds%begp:bounds%endp)                           ! ECM nh4 uptake (gN/m2)
+-  real(r8)  :: n_active_no3_acc(:, :)                 ! Mycorrhizal no3 uptake (gN/m2)
+-  real(r8)  :: n_active_nh4_acc(:, :)                 ! Mycorrhizal nh4 uptake (gN/m2)
+-  real(r8)  :: n_nonmyc_no3_acc(:, :)                 ! Non-myc     no3 uptake (gN/m2)
+-  real(r8)  :: n_nonmyc_nh4_acc(:, :)                 ! Non-myc     nh4 uptake (gN/m2) 
++  real(r8)  :: n_active_no3_acc(bounds%begp:bounds%endp,1:nstp)                 ! Mycorrhizal no3 uptake (gN/m2)
++  real(r8)  :: n_active_nh4_acc(bounds%begp:bounds%endp,1:nstp)                 ! Mycorrhizal nh4 uptake (gN/m2)
++  real(r8)  :: n_nonmyc_no3_acc(bounds%begp:bounds%endp,1:nstp)                 ! Non-myc     no3 uptake (gN/m2)
++  real(r8)  :: n_nonmyc_nh4_acc(bounds%begp:bounds%endp,1:nstp)                 ! Non-myc     nh4 uptake (gN/m2) 
+   real(r8)  :: n_active_no3_acc_total(bounds%begp:bounds%endp)                  ! Mycorrhizal no3 uptake (gN/m2)
+   real(r8)  :: n_active_nh4_acc_total(bounds%begp:bounds%endp)                  ! Mycorrhizal no3 uptake (gN/m2)   
+      
+   real(r8)  :: n_nonmyc_no3_acc_total(bounds%begp:bounds%endp)                  ! Non-myc     no3 uptake (gN/m2)
+   real(r8)  :: n_nonmyc_nh4_acc_total(bounds%begp:bounds%endp)                  ! Non-myc     no3 uptake (gN/m2)
+-  real(r8)  :: npp_active_no3_acc(:, :)               ! Mycorrhizal no3 uptake used C (gC/m2)
+-  real(r8)  :: npp_active_nh4_acc(:, :)               ! Mycorrhizal nh4 uptake used C (gC/m2)
+-  real(r8)  :: npp_nonmyc_no3_acc(:, :)               ! Non-myc     no3 uptake used C (gC/m2)
+-  real(r8)  :: npp_nonmyc_nh4_acc(:, :)               ! Non-myc     nh4 uptake used C (gC/m2)
++  real(r8)  :: npp_active_no3_acc(bounds%begp:bounds%endp,1:nstp)               ! Mycorrhizal no3 uptake used C (gC/m2)
++  real(r8)  :: npp_active_nh4_acc(bounds%begp:bounds%endp,1:nstp)               ! Mycorrhizal nh4 uptake used C (gC/m2)
++  real(r8)  :: npp_nonmyc_no3_acc(bounds%begp:bounds%endp,1:nstp)               ! Non-myc     no3 uptake used C (gC/m2)
++  real(r8)  :: npp_nonmyc_nh4_acc(bounds%begp:bounds%endp,1:nstp)               ! Non-myc     nh4 uptake used C (gC/m2)
+   real(r8)  :: npp_active_no3_acc_total(bounds%begp:bounds%endp)                ! Mycorrhizal no3 uptake used C (gC/m2)
+   real(r8)  :: npp_active_nh4_acc_total(bounds%begp:bounds%endp)                ! Mycorrhizal nh4 uptake used C (gC/m2)
+   real(r8)  :: npp_nonmyc_no3_acc_total(bounds%begp:bounds%endp)                ! Non-myc     no3 uptake used C (gC/m2)
+@@ -371,26 +371,26 @@
+   real(r8)  :: n_am_nh4_retrans(bounds%begp:bounds%endp)                        ! AM nh4 uptake for offset (gN/m2)
+   real(r8)  :: n_ecm_no3_retrans(bounds%begp:bounds%endp)                       ! ECM no3 uptake for offset (gN/m2)
+   real(r8)  :: n_ecm_nh4_retrans(bounds%begp:bounds%endp)                       ! ECM nh4 uptake for offset (gN/m2)
+-  real(r8)  :: n_active_no3_retrans(:, :)             ! Mycorrhizal no3 for offset (gN/m2)
+-  real(r8)  :: n_active_nh4_retrans(:, :)             ! Mycorrhizal nh4 for offset (gN/m2)
+-  real(r8)  :: n_nonmyc_no3_retrans(:, :)             ! Non-myc     no3 for offset (gN/m2)
+-  real(r8)  :: n_nonmyc_nh4_retrans(:, :)             ! Non-myc     nh4 for offset (gN/m2)
++  real(r8)  :: n_active_no3_retrans(bounds%begp:bounds%endp,1:nstp)             ! Mycorrhizal no3 for offset (gN/m2)
++  real(r8)  :: n_active_nh4_retrans(bounds%begp:bounds%endp,1:nstp)             ! Mycorrhizal nh4 for offset (gN/m2)
++  real(r8)  :: n_nonmyc_no3_retrans(bounds%begp:bounds%endp,1:nstp)             ! Non-myc     no3 for offset (gN/m2)
++  real(r8)  :: n_nonmyc_nh4_retrans(bounds%begp:bounds%endp,1:nstp)             ! Non-myc     nh4 for offset (gN/m2)
+   real(r8)  :: n_active_no3_retrans_total(bounds%begp:bounds%endp)              ! Mycorrhizal no3 for offset (gN/m2)
+   real(r8)  :: n_active_nh4_retrans_total(bounds%begp:bounds%endp)              ! Mycorrhizal nh4 for offset (gN/m2)
+   real(r8)  :: n_nonmyc_no3_retrans_total(bounds%begp:bounds%endp)              ! Non-myc     no3 for offset (gN/m2)
+   real(r8)  :: n_nonmyc_nh4_retrans_total(bounds%begp:bounds%endp)              ! Non-myc     nh4 for offset (gN/m2)
+-  real(r8)  :: n_passive_no3_vr(:, :)           ! Layer passive no3 uptake (gN/m2)
+-  real(r8)  :: n_passive_nh4_vr(:, :)           ! Layer passive nh4 uptake (gN/m2)
+-  real(r8)  :: n_fix_no3_vr(:, :)               ! Layer fixation no3 uptake (gN/m2)
+-  real(r8)  :: n_fix_nh4_vr(:, :)               ! Layer fixation nh4 uptake (gN/m2)
+-  real(r8)  :: n_active_no3_vr(:, :)            ! Layer mycorrhizal no3 uptake (gN/m2)
+-  real(r8)  :: n_nonmyc_no3_vr(:, :)            ! Layer non-myc     no3 uptake (gN/m2)
+-  real(r8)  :: n_active_nh4_vr(:, :)            ! Layer mycorrhizal nh4 uptake (gN/m2)
+-  real(r8)  :: n_nonmyc_nh4_vr(:, :)            ! Layer non-myc     nh4 uptake (gN/m2)
+-  real(r8)  :: npp_active_no3_retrans(:, :)           ! Mycorrhizal no3 uptake used C for offset (gN/m2)
+-  real(r8)  :: npp_active_nh4_retrans(:, :)           ! Mycorrhizal nh4 uptake used C for offset (gN/m2) 
+-  real(r8)  :: npp_nonmyc_no3_retrans(:, :)           ! Non-myc no3 uptake used C for offset (gN/m2)
+-  real(r8)  :: npp_nonmyc_nh4_retrans(:, :)           ! Non-myc nh4 uptake used C for offset (gN/m2) 
++  real(r8)  :: n_passive_no3_vr(bounds%begp:bounds%endp,1:nlevdecomp)           ! Layer passive no3 uptake (gN/m2)
++  real(r8)  :: n_passive_nh4_vr(bounds%begp:bounds%endp,1:nlevdecomp)           ! Layer passive nh4 uptake (gN/m2)
++  real(r8)  :: n_fix_no3_vr(bounds%begp:bounds%endp,1:nlevdecomp)               ! Layer fixation no3 uptake (gN/m2)
++  real(r8)  :: n_fix_nh4_vr(bounds%begp:bounds%endp,1:nlevdecomp)               ! Layer fixation nh4 uptake (gN/m2)
++  real(r8)  :: n_active_no3_vr(bounds%begp:bounds%endp,1:nlevdecomp)            ! Layer mycorrhizal no3 uptake (gN/m2)
++  real(r8)  :: n_nonmyc_no3_vr(bounds%begp:bounds%endp,1:nlevdecomp)            ! Layer non-myc     no3 uptake (gN/m2)
++  real(r8)  :: n_active_nh4_vr(bounds%begp:bounds%endp,1:nlevdecomp)            ! Layer mycorrhizal nh4 uptake (gN/m2)
++  real(r8)  :: n_nonmyc_nh4_vr(bounds%begp:bounds%endp,1:nlevdecomp)            ! Layer non-myc     nh4 uptake (gN/m2)
++  real(r8)  :: npp_active_no3_retrans(bounds%begp:bounds%endp,1:nstp)           ! Mycorrhizal no3 uptake used C for offset (gN/m2)
++  real(r8)  :: npp_active_nh4_retrans(bounds%begp:bounds%endp,1:nstp)           ! Mycorrhizal nh4 uptake used C for offset (gN/m2) 
++  real(r8)  :: npp_nonmyc_no3_retrans(bounds%begp:bounds%endp,1:nstp)           ! Non-myc no3 uptake used C for offset (gN/m2)
++  real(r8)  :: npp_nonmyc_nh4_retrans(bounds%begp:bounds%endp,1:nstp)           ! Non-myc nh4 uptake used C for offset (gN/m2) 
+   real(r8)  :: npp_active_no3_retrans_total(bounds%begp:bounds%endp)            ! Mycorrhizal no3 uptake used C for offset (gN/m2)
+   real(r8)  :: npp_active_nh4_retrans_total(bounds%begp:bounds%endp)            ! Mycorrhizal nh4 uptake used C for offset (gN/m2)
+   real(r8)  :: npp_nonmyc_no3_retrans_total(bounds%begp:bounds%endp)             ! Non-myc no3 uptake used C for offset (gN/m2)
+diff --git a/components/clm/src/biogeochem/CNMRespMod.F90 b/components/clm/src/biogeochem/CNMRespMod.F90
+--- a/components/clm/src/biogeochem/CNMRespMod.F90
++++ b/components/clm/src/biogeochem/CNMRespMod.F90
+@@ -169,7 +169,7 @@
+     real(r8):: q10     ! temperature dependence
+ 
+     real(r8):: tc      ! temperature correction, 2m air temp (unitless)
+-    real(r8):: tcsoi(:, :) ! temperature correction by soil layer (unitless)
++    real(r8):: tcsoi(bounds%begc:bounds%endc,nlevgrnd) ! temperature correction by soil layer (unitless)
+     !-----------------------------------------------------------------------
+ 
+     associate(                                                            &    
+diff --git a/components/clm/src/biogeochem/CNRootDynMod.F90 b/components/clm/src/biogeochem/CNRootDynMod.F90
+--- a/components/clm/src/biogeochem/CNRootDynMod.F90
++++ b/components/clm/src/biogeochem/CNRootDynMod.F90
+@@ -70,7 +70,7 @@
+    real(r8), allocatable :: rsmn(:,:)            ! soil nitrogen availability in each soil layer 
+    real(r8), allocatable :: sumrswa(:)           ! scaling soil water availability in each soil layer 
+    real(r8), allocatable :: sumrsmn(:)           ! scaling  soil mineral N availability in each soil layer
+-   real(r8) :: frootc_dz(:, :)
++   real(r8) :: frootc_dz(bounds%begp:bounds%endp, 1:nlevgrnd)
+    real(r8), allocatable :: sumfrootc(:)         ! fine root carbon total before turnover in each step
+    real(r8):: minpsi                             ! minimum soil moisture potential
+    real(r8):: psi
+diff --git a/components/clm/src/biogeochem/DUSTMod.F90 b/components/clm/src/biogeochem/DUSTMod.F90
+--- a/components/clm/src/biogeochem/DUSTMod.F90
++++ b/components/clm/src/biogeochem/DUSTMod.F90
+@@ -506,9 +506,9 @@
+     real(r8) :: mfp_atm                               ! [m] Mean free path of air
+     real(r8) :: dff_aer                               ! [m2 s-1] Brownian diffusivity of particle
+     real(r8) :: rss_trb                               ! [s m-1] Resistance to turbulent deposition
+-    real(r8) :: slp_crc(:, :) ! [frc] Slip correction factor
+-    real(r8) :: vlc_grv(:, :) ! [m s-1] Settling velocity
+-    real(r8) :: rss_lmn(:, :) ! [s m-1] Quasi-laminar layer resistance
++    real(r8) :: slp_crc(bounds%begp:bounds%endp,ndst) ! [frc] Slip correction factor
++    real(r8) :: vlc_grv(bounds%begp:bounds%endp,ndst) ! [m s-1] Settling velocity
++    real(r8) :: rss_lmn(bounds%begp:bounds%endp,ndst) ! [s m-1] Quasi-laminar layer resistance
+     real(r8) :: tmp                                   ! temporary 
+     real(r8), parameter::shm_nbr_xpn_lnd=-2._r8/3._r8 ![frc] shm_nbr_xpn over land
+     !------------------------------------------------------------------------
+diff --git a/components/clm/src/biogeochem/EDBGCDynMod.F90 b/components/clm/src/biogeochem/EDBGCDynMod.F90
+--- a/components/clm/src/biogeochem/EDBGCDynMod.F90
++++ b/components/clm/src/biogeochem/EDBGCDynMod.F90
+@@ -112,9 +112,9 @@
+     type(ch4_type)                          , intent(in)    :: ch4_inst
+     !
+     ! !LOCAL VARIABLES:
+-    real(r8):: cn_decomp_pools(:, :, :)
+-    real(r8):: p_decomp_cpool_loss(:, :, :) !potential C loss from one pool to another
+-    real(r8):: pmnf_decomp_cascade(:, :, :) !potential mineral N flux, from one pool to another
++    real(r8):: cn_decomp_pools(bounds%begc:bounds%endc,1:nlevdecomp,1:ndecomp_pools)
++    real(r8):: p_decomp_cpool_loss(bounds%begc:bounds%endc,1:nlevdecomp,1:ndecomp_cascade_transitions) !potential C loss from one pool to another
++    real(r8):: pmnf_decomp_cascade(bounds%begc:bounds%endc,1:nlevdecomp,1:ndecomp_cascade_transitions) !potential mineral N flux, from one pool to another
+     real(r8):: arepr(bounds%begp:bounds%endp) ! reproduction allocation coefficient (only used for crop_prog)
+     real(r8):: aroot(bounds%begp:bounds%endp) ! root allocation coefficient (only used for crop_prog)
+     integer :: begp,endp
+diff --git a/components/clm/src/biogeochem/ch4Mod.F90 b/components/clm/src/biogeochem/ch4Mod.F90
+--- a/components/clm/src/biogeochem/ch4Mod.F90
++++ b/components/clm/src/biogeochem/ch4Mod.F90
+@@ -1711,7 +1711,7 @@
+     real(r8) :: totalsat
+     real(r8) :: totalunsat
+     real(r8) :: dfsat
+-    real(r8) :: rootfraction(:, :) 
++    real(r8) :: rootfraction(bounds%begp:bounds%endp, 1:nlevgrnd) 
+     real(r8) :: fsat_bef(bounds%begc:bounds%endc)      ! finundated from previous timestep
+     real(r8) :: errch4                                 ! g C / m^2
+     !real(r8) :: zwt_actual
+@@ -2378,7 +2378,7 @@
+     real(r8)            :: oxinhib                        ! inhibition of methane production by oxygen (m^3/mol)
+ 
+     ! For calculating column average (rootfrac(p,j)*rr(p,j))
+-    real(r8) :: rr_vr(:, :) ! vertically resolved column-mean root respiration (g C/m^2/s)
++    real(r8) :: rr_vr(bounds%begc:bounds%endc, 1:nlevsoi) ! vertically resolved column-mean root respiration (g C/m^2/s)
+     real(r8), pointer :: ch4_prod_depth(:,:)              ! backwards compatibility
+     real(r8), pointer :: o2_decomp_depth(:,:)             ! backwards compatibility
+     real(r8), pointer :: co2_decomp_depth(:,:)            ! backwards compatibility
+@@ -3238,44 +3238,44 @@
+     integer  :: jtop(bounds%begc:bounds%endc)                              ! top level at each column
+     integer :: iter                                                        ! iteration counter when dtime_ch4 < dtime
+     real(r8) :: dtime                                                      ! land model time step (sec)
+-    real(r8) :: at (:, :)                     ! "a" vector for tridiagonal matrix
+-    real(r8) :: bt (:, :)                     ! "b" vector for tridiagonal matrix
+-    real(r8) :: ct (:, :)                     ! "c" vector for tridiagonal matrix
+-    real(r8) :: rt (:, :)                     ! "r" vector for tridiagonal solution
++    real(r8) :: at (bounds%begc:bounds%endc,0:nlevsoi)                     ! "a" vector for tridiagonal matrix
++    real(r8) :: bt (bounds%begc:bounds%endc,0:nlevsoi)                     ! "b" vector for tridiagonal matrix
++    real(r8) :: ct (bounds%begc:bounds%endc,0:nlevsoi)                     ! "c" vector for tridiagonal matrix
++    real(r8) :: rt (bounds%begc:bounds%endc,0:nlevsoi)                     ! "r" vector for tridiagonal solution
+     real(r8) :: f_a                                                        ! air-filled fraction of available pore space
+-    real(r8) :: diffus (:, :)                 ! diffusivity (m2/s)
++    real(r8) :: diffus (bounds%begc:bounds%endc,0:nlevsoi)                 ! diffusivity (m2/s)
+     real(r8) :: k_h_inv                                                    ! 1/Henry's Law Constant in Latm/mol
+-    real(r8) :: k_h_cc(:, :, :)           ! ratio of mol/m3 in liquid to mol/m3 in gas
++    real(r8) :: k_h_cc(bounds%begc:bounds%endc,0:nlevsoi,ngases)           ! ratio of mol/m3 in liquid to mol/m3 in gas
+     real(r8) :: dzj                                                        ! 
+-    real(r8) :: dp1_zp1 (:, :)                ! diffusivity/delta_z for next j
+-    real(r8) :: dm1_zm1 (:, :)                ! diffusivity/delta_z for previous j
++    real(r8) :: dp1_zp1 (bounds%begc:bounds%endc,0:nlevsoi)                ! diffusivity/delta_z for next j
++    real(r8) :: dm1_zm1 (bounds%begc:bounds%endc,0:nlevsoi)                ! diffusivity/delta_z for previous j
+     real(r8) :: t_soisno_c                                                 ! soil temperature (C)  (-nlevsno+1:nlevsoi)
+     real(r8) :: eps                                                        ! either epsilon_a or epsilon_w, depending on where in soil, wrt WT
+     real(r8) :: deficit                                                    ! mol CH4 /m^2 that must be subtracted from diffusive flux to atm. to make up
+     ! for keeping concentrations always above zero
+-    real(r8) :: conc_ch4_bef(:, :)            ! concentration at the beginning of the timestep
++    real(r8) :: conc_ch4_bef(bounds%begc:bounds%endc,1:nlevsoi)            ! concentration at the beginning of the timestep
+     real(r8) :: errch4(bounds%begc:bounds%endc)                            ! Error (Mol CH4 /m^2) [+ = too much CH4]
+-    real(r8) :: conc_ch4_rel(:, :)            ! Concentration per volume of air or water
+-    real(r8) :: conc_o2_rel(:, :)             ! Concentration per volume of air or water
+-    real(r8) :: conc_ch4_rel_old(:, :)        ! Concentration during last Crank-Nich. loop
+-    real(r8) :: h2osoi_vol_min(:, :)          ! h2osoi_vol restricted to be <= watsat
++    real(r8) :: conc_ch4_rel(bounds%begc:bounds%endc,0:nlevsoi)            ! Concentration per volume of air or water
++    real(r8) :: conc_o2_rel(bounds%begc:bounds%endc,0:nlevsoi)             ! Concentration per volume of air or water
++    real(r8) :: conc_ch4_rel_old(bounds%begc:bounds%endc,0:nlevsoi)        ! Concentration during last Crank-Nich. loop
++    real(r8) :: h2osoi_vol_min(bounds%begc:bounds%endc,1:nlevsoi)          ! h2osoi_vol restricted to be <= watsat
+     real(r8), parameter :: smallnumber = 1.e-12_r8
+     real(r8) :: snowdiff                                                   ! snow diffusivity (m^2/s)
+     real(r8) :: snowres(bounds%begc:bounds%endc)                           ! Cumulative Snow resistance (s/m). Also includes
+     real(r8) :: pondres                                                    ! Additional resistance from ponding, up to pondmx water on top of top soil layer (s/m)
+     real(r8) :: pondz                                                      ! Depth of ponding (m)
+     real(r8) :: ponddiff                                                   ! Pondwater diffusivity (m^2/s)
+-    real(r8) :: spec_grnd_cond(:, :)           ! species grnd conductance (s/m)
++    real(r8) :: spec_grnd_cond(bounds%begc:bounds%endc,1:ngases)           ! species grnd conductance (s/m)
+     real(r8) :: airfrac                                                    ! air fraction in snow
+     real(r8) :: waterfrac                                                  ! water fraction in snow
+     real(r8) :: icefrac                                                    ! ice fraction in snow
+-    real(r8) :: epsilon_t (:, :, :)     !
+-    real(r8) :: epsilon_t_old (:, :, :) ! epsilon_t from last time step !Currently deprecated
+-    real(r8) :: source (:, :, :)        ! source
+-    real(r8) :: source_old (:, :, :)    ! source from last time step !Currently deprecated
++    real(r8) :: epsilon_t (bounds%begc:bounds%endc,1:nlevsoi,1:ngases)     !
++    real(r8) :: epsilon_t_old (bounds%begc:bounds%endc,1:nlevsoi,1:ngases) ! epsilon_t from last time step !Currently deprecated
++    real(r8) :: source (bounds%begc:bounds%endc,1:nlevsoi,1:ngases)        ! source
++    real(r8) :: source_old (bounds%begc:bounds%endc,1:nlevsoi,1:ngases)    ! source from last time step !Currently deprecated
+     real(r8) :: om_frac                                                    ! organic matter fraction
+     real(r8) :: o2demand, ch4demand                                        ! mol/m^3/s
+-    real(r8) :: liqfrac(:, :)
++    real(r8) :: liqfrac(bounds%begc:bounds%endc, 1:nlevsoi)
+     real(r8) :: capthick                                                   ! (mm) min thickness before assuming h2osfc is impermeable
+     real(r8) :: satpow                                                     ! exponent on watsat for saturated soil solute diffusion
+     real(r8) :: scale_factor_gasdiff                                       ! For sensitivity tests; convection would allow this to be > 1
+diff --git a/components/clm/src/biogeophys/CanopyFluxesMod.F90 b/components/clm/src/biogeophys/CanopyFluxesMod.F90
+--- a/components/clm/src/biogeophys/CanopyFluxesMod.F90
++++ b/components/clm/src/biogeophys/CanopyFluxesMod.F90
+@@ -302,8 +302,8 @@
+     real(r8) :: rppdry                               ! fraction of potential evaporation through transp [-]
+     real(r8) :: cf                                   ! heat transfer coefficient from leaves [-]
+     real(r8) :: rb(bounds%begp:bounds%endp)          ! leaf boundary layer resistance [s/m]
+-    real(r8) :: rah(:, :)       ! thermal resistance [s/m]
+-    real(r8) :: raw(:, :)       ! moisture resistance [s/m]
++    real(r8) :: rah(bounds%begp:bounds%endp,2)       ! thermal resistance [s/m]
++    real(r8) :: raw(bounds%begp:bounds%endp,2)       ! moisture resistance [s/m]
+     real(r8) :: wta                                  ! heat conductance for air [m/s]
+     real(r8) :: wtg(bounds%begp:bounds%endp)         ! heat conductance for ground [m/s]
+     real(r8) :: wtl                                  ! heat conductance for leaf [m/s]
+diff --git a/components/clm/src/biogeophys/HydrologyNoDrainageMod.F90 b/components/clm/src/biogeophys/HydrologyNoDrainageMod.F90
+--- a/components/clm/src/biogeophys/HydrologyNoDrainageMod.F90
++++ b/components/clm/src/biogeophys/HydrologyNoDrainageMod.F90
+@@ -207,7 +207,7 @@
+     real(r8) :: stsw                          ! volumetric soil water to 0.5 m at saturation
+     real(r8) :: fracl                         ! fraction of soil layer contributing to 10cm total soil water
+     real(r8) :: s_node                        ! soil wetness (-)
+-    real(r8) :: icefrac(:, :)
++    real(r8) :: icefrac(bounds%begc:bounds%endc,1:nlevsoi)
+     !-----------------------------------------------------------------------
+ 
+     associate( &
+diff --git a/components/clm/src/biogeophys/LakeTemperatureMod.F90 b/components/clm/src/biogeophys/LakeTemperatureMod.F90
+--- a/components/clm/src/biogeophys/LakeTemperatureMod.F90
++++ b/components/clm/src/biogeophys/LakeTemperatureMod.F90
+@@ -149,13 +149,13 @@
+                                                                            ! using water density as above
+     real(r8) :: km                                                         ! molecular diffusion coefficient (m**2/s)
+     real(r8) :: tkice_eff                                                  ! effective conductivity since layer depth is constant
+-    real(r8) :: a(:, :)     ! "a" vector for tridiagonal matrix
+-    real(r8) :: b(:, :)     ! "b" vector for tridiagonal matrix
+-    real(r8) :: c1(:, :)    ! "c" vector for tridiagonal matrix
+-    real(r8) :: r(:, :)     ! "r" vector for tridiagonal solution
+-    real(r8) :: rhow(:, :)                      ! density of water (kg/m**3)
+-    real(r8) :: phi(:, :)                       ! solar radiation absorbed by layer (w/m**2)
+-    real(r8) :: kme(:, :)                       ! molecular + eddy diffusion coefficient (m**2/s)
++    real(r8) :: a(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)     ! "a" vector for tridiagonal matrix
++    real(r8) :: b(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)     ! "b" vector for tridiagonal matrix
++    real(r8) :: c1(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)    ! "c" vector for tridiagonal matrix
++    real(r8) :: r(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)     ! "r" vector for tridiagonal solution
++    real(r8) :: rhow(bounds%begc:bounds%endc,nlevlak)                      ! density of water (kg/m**3)
++    real(r8) :: phi(bounds%begc:bounds%endc,nlevlak)                       ! solar radiation absorbed by layer (w/m**2)
++    real(r8) :: kme(bounds%begc:bounds%endc,nlevlak)                       ! molecular + eddy diffusion coefficient (m**2/s)
+     real(r8) :: rsfin                                                      ! relative flux of solar radiation into layer
+     real(r8) :: rsfout                                                     ! relative flux of solar radiation out of layer
+     real(r8) :: phi_soil(bounds%begc:bounds%endc)                          ! solar radiation into top soil layer (W/m**2)
+@@ -177,25 +177,25 @@
+     real(r8) :: iceav(bounds%begc:bounds%endc)                             ! used in calc aver ice for convectively mixed layers
+     real(r8) :: qav(bounds%begc:bounds%endc)                               ! used in calc aver heat content for conv. mixed layers
+     integer  :: jtop(bounds%begc:bounds%endc)                              ! top level for each column (no longer all 1)
+-    real(r8) :: cv (:, :)           ! heat capacity of soil/snow [J/(m2 K)]
+-    real(r8) :: tk (:, :)           ! thermal conductivity of soil/snow [W/(m K)]
++    real(r8) :: cv (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)           ! heat capacity of soil/snow [J/(m2 K)]
++    real(r8) :: tk (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)           ! thermal conductivity of soil/snow [W/(m K)]
+                                                                            ! (at interface below, except for j=0)
+-    real(r8) :: cv_lake (:, :)                ! heat capacity [J/(m2 K)]
+-    real(r8) :: tk_lake (:, :)                ! thermal conductivity at layer node [W/(m K)]
+-    real(r8) :: cvx (:, :)  ! heat capacity for whole column [J/(m2 K)]
+-    real(r8) :: tkix(:, :)  ! thermal conductivity at layer interfaces
++    real(r8) :: cv_lake (bounds%begc:bounds%endc,1:nlevlak)                ! heat capacity [J/(m2 K)]
++    real(r8) :: tk_lake (bounds%begc:bounds%endc,1:nlevlak)                ! thermal conductivity at layer node [W/(m K)]
++    real(r8) :: cvx (bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)  ! heat capacity for whole column [J/(m2 K)]
++    real(r8) :: tkix(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)  ! thermal conductivity at layer interfaces
+                                                                            ! for whole column [W/(m K)]
+-    real(r8) :: tx(:, :)    ! temperature of whole column [K]
++    real(r8) :: tx(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)    ! temperature of whole column [K]
+     real(r8) :: tktopsoillay(bounds%begc:bounds%endc)                      ! thermal conductivity [W/(m K)]
+-    real(r8) :: fnx(:, :)   ! heat diffusion through the layer interface below [W/m2]
+-    real(r8) :: phix(:, :)  ! solar source term for whole column [W/m**2]
+-    real(r8) :: zx(:, :)    ! interface depth (+ below surface) for whole column [m]
++    real(r8) :: fnx(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)   ! heat diffusion through the layer interface below [W/m2]
++    real(r8) :: phix(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)  ! solar source term for whole column [W/m**2]
++    real(r8) :: zx(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd)    ! interface depth (+ below surface) for whole column [m]
+     real(r8) :: dzm                                                        ! used in computing tridiagonal matrix [m]
+     real(r8) :: dzp                                                        ! used in computing tridiagonal matrix [m]
+     integer  :: jprime                                                     ! j - nlevlak
+-    real(r8) :: factx(:, :) ! coefficient used in computing tridiagonal matrix
+-    real(r8) :: t_lake_bef(:, :)              ! beginning lake temp for energy conservation check [K]
+-    real(r8) :: t_soisno_bef(:, :)  ! beginning soil temp for E cons. check [K]
++    real(r8) :: factx(bounds%begc:bounds%endc,-nlevsno+1:nlevlak+nlevgrnd) ! coefficient used in computing tridiagonal matrix
++    real(r8) :: t_lake_bef(bounds%begc:bounds%endc,1:nlevlak)              ! beginning lake temp for energy conservation check [K]
++    real(r8) :: t_soisno_bef(bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)  ! beginning soil temp for E cons. check [K]
+     real(r8) :: lhabs(bounds%begc:bounds%endc)                             ! total per-column latent heat abs. from phase change  (J/m^2)
+     real(r8) :: esum1(bounds%begc:bounds%endc)                             ! temp for checking energy (J/m^2)
+     real(r8) :: esum2(bounds%begc:bounds%endc)                             ! ""
+@@ -203,7 +203,7 @@
+     real(r8) :: wsum(bounds%begc:bounds%endc)                              ! temp for checking water (kg/m^2)
+     real(r8) :: wsum_end(bounds%begc:bounds%endc)                          ! temp for checking water (kg/m^2)
+     real(r8) :: sabg_col(bounds%begc:bounds%endc)                          ! absorbed ground solar for column (W/m^2)
+-    real(r8) :: sabg_lyr_col(:, :)         ! absorbed ground solar in layer for column (W/m^2)
++    real(r8) :: sabg_lyr_col(bounds%begc:bounds%endc,-nlevsno+1:1)         ! absorbed ground solar in layer for column (W/m^2)
+     real(r8) :: sabg_nir                                                   ! NIR that is absorbed (W/m^2)
+     integer  :: jconvect(bounds%begc:bounds%endc)                          ! Lowest level where convection occurs
+     integer  :: jconvectbot(bounds%begc:bounds%endc)                       ! Hightest level where bottom-originating convection occurs
+@@ -1102,7 +1102,7 @@
+      real(r8) :: dke                       ! kersten number
+      real(r8) :: fl                        ! fraction of liquid or unfrozen water to total water
+      real(r8) :: satw                      ! relative total water content of soil.
+-     real(r8) :: thk(:, :) ! thermal conductivity of layer
++     real(r8) :: thk(bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd) ! thermal conductivity of layer
+      real(r8) :: xicevol                   ! (virtual excess ice volume per nominal soil volume)
+      !-----------------------------------------------------------------------
+ 
+diff --git a/components/clm/src/biogeophys/PhotosynthesisMod.F90 b/components/clm/src/biogeophys/PhotosynthesisMod.F90
+--- a/components/clm/src/biogeophys/PhotosynthesisMod.F90
++++ b/components/clm/src/biogeophys/PhotosynthesisMod.F90
+@@ -1068,7 +1068,7 @@
+     ! !LOCAL VARIABLES:
+     !
+     ! Leaf photosynthesis parameters
+-    real(r8) :: jmax_z(:, :)  ! maximum electron transport rate (umol electrons/m**2/s)
++    real(r8) :: jmax_z(bounds%begp:bounds%endp,nlevcan)  ! maximum electron transport rate (umol electrons/m**2/s)
+     !real(r8) :: lnc(bounds%begp:bounds%endp)   ! leaf N concentration (gN leaf/m^2)
+     real(r8) :: bbbopt(bounds%begp:bounds%endp)! Ball-Berry minimum leaf conductance, unstressed (umol H2O/m**2/s)
+     real(r8) :: kn(bounds%begp:bounds%endp)    ! leaf nitrogen decay coefficient
+@@ -1125,9 +1125,9 @@
+ 
+     real(r8) :: ai                ! intermediate co-limited photosynthesis (umol CO2/m**2/s)
+ 
+-    real(r8) :: psn_wc_z(:, :) ! Rubisco-limited contribution to psn_z (umol CO2/m**2/s)
+-    real(r8) :: psn_wj_z(:, :) ! RuBP-limited contribution to psn_z (umol CO2/m**2/s)
+-    real(r8) :: psn_wp_z(:, :) ! product-limited contribution to psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wc_z(bounds%begp:bounds%endp,nlevcan) ! Rubisco-limited contribution to psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wj_z(bounds%begp:bounds%endp,nlevcan) ! RuBP-limited contribution to psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wp_z(bounds%begp:bounds%endp,nlevcan) ! product-limited contribution to psn_z (umol CO2/m**2/s)
+ 
+     real(r8) :: psncan            ! canopy sum of psn_z
+     real(r8) :: psncan_wc         ! canopy sum of psn_wc_z
+@@ -2502,7 +2502,7 @@
+     ! !LOCAL VARIABLES:
+     !
+     ! Leaf photosynthesis parameters
+-    real(r8) :: jmax_z(:, :, :) ! maximum electron transport rate (umol electrons/m**2/s)
++    real(r8) :: jmax_z(bounds%begp:bounds%endp,2,nlevcan) ! maximum electron transport rate (umol electrons/m**2/s)
+     real(r8) :: bbbopt(bounds%begp:bounds%endp)           ! Ball-Berry minimum leaf conductance, unstressed (umol H2O/m**2/s)
+     real(r8) :: kn(bounds%begp:bounds%endp)               ! leaf nitrogen decay coefficient
+     real(r8) :: vcmax25top     ! canopy top: maximum rate of carboxylation at 25C (umol CO2/m**2/s)
+@@ -2568,12 +2568,12 @@
+ 
+     real(r8) :: ai                ! intermediate co-limited photosynthesis (umol CO2/m**2/s)
+ 
+-    real(r8) :: psn_wc_z_sun(:, :) ! Rubisco-limited contribution to sunlit psn_z (umol CO2/m**2/s)
+-    real(r8) :: psn_wj_z_sun(:, :) ! RuBP-limited contribution to sunlit psn_z (umol CO2/m**2/s)
+-    real(r8) :: psn_wp_z_sun(:, :) ! product-limited contribution to sunlit psn_z (umol CO2/m**2/s)
+-    real(r8) :: psn_wc_z_sha(:, :) ! Rubisco-limited contribution to shaded psn_z (umol CO2/m**2/s)
+-    real(r8) :: psn_wj_z_sha(:, :) ! RuBP-limited contribution to shaded psn_z (umol CO2/m**2/s)
+-    real(r8) :: psn_wp_z_sha(:, :) ! product-limited contribution to shaded psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wc_z_sun(bounds%begp:bounds%endp,nlevcan) ! Rubisco-limited contribution to sunlit psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wj_z_sun(bounds%begp:bounds%endp,nlevcan) ! RuBP-limited contribution to sunlit psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wp_z_sun(bounds%begp:bounds%endp,nlevcan) ! product-limited contribution to sunlit psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wc_z_sha(bounds%begp:bounds%endp,nlevcan) ! Rubisco-limited contribution to shaded psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wj_z_sha(bounds%begp:bounds%endp,nlevcan) ! RuBP-limited contribution to shaded psn_z (umol CO2/m**2/s)
++    real(r8) :: psn_wp_z_sha(bounds%begp:bounds%endp,nlevcan) ! product-limited contribution to shaded psn_z (umol CO2/m**2/s)
+     real(r8) :: rh_leaf_sun(bounds%begp:bounds%endp)          ! fractional humidity at sunlit leaf surface (dimensionless)
+     real(r8) :: rh_leaf_sha(bounds%begp:bounds%endp)          ! fractional humidity at shaded leaf surface (dimensionless)
+ 
+diff --git a/components/clm/src/biogeophys/RootBiophysMod.F90 b/components/clm/src/biogeophys/RootBiophysMod.F90
+--- a/components/clm/src/biogeophys/RootBiophysMod.F90
++++ b/components/clm/src/biogeophys/RootBiophysMod.F90
+@@ -190,7 +190,7 @@
+     integer           , intent(in)    :: ubj                     ! ubnd
+     !
+     ! !RESULT
+-    real(r8) :: rootfr(:, :) !
++    real(r8) :: rootfr(bounds%begp:bounds%endp , 1:ubj ) !
+     !
+     ! !LOCAL VARIABLES:
+     integer :: p, lev, c
+@@ -247,7 +247,7 @@
+     character(len=*)  , intent(in)    :: water_carbon            ! roots for water or carbon
+     !
+     ! !RESULT
+-    real(r8) :: rootfr(:, :) !
++    real(r8) :: rootfr(bounds%begp:bounds%endp , 1:ubj ) !
+     !
+     ! !LOCAL VARIABLES:
+     real(r8), parameter :: m_to_cm = 1.e2_r8
+@@ -297,7 +297,7 @@
+     integer           , intent(in)    :: ubj                     ! ubnd
+     !
+     ! !RESULT
+-    real(r8) :: rootfr(:, :) !
++    real(r8) :: rootfr(bounds%begp:bounds%endp , 1:ubj ) !
+     !
+     ! !LOCAL VARIABLES:
+     real(r8), parameter :: rootprof_exp  = 3.  ! how steep profile is for root C inputs (1/ e-folding depth) (1/m)      
+diff --git a/components/clm/src/biogeophys/SnowHydrologyMod.F90 b/components/clm/src/biogeophys/SnowHydrologyMod.F90
+--- a/components/clm/src/biogeophys/SnowHydrologyMod.F90
++++ b/components/clm/src/biogeophys/SnowHydrologyMod.F90
+@@ -1277,9 +1277,9 @@
+     ! !LOCAL VARIABLES:
+     integer  :: fc, c
+     integer  :: j
+-    real(r8) :: vol_liq(:, :)      ! partial volume of liquid water in layer
+-    real(r8) :: vol_ice(:, :)      ! partial volume of ice lens in layer
+-    real(r8) :: eff_porosity(:, :) ! effective porosity = porosity - vol_ice
++    real(r8) :: vol_liq(bounds%begc:bounds%endc,-nlevsno+1:0)      ! partial volume of liquid water in layer
++    real(r8) :: vol_ice(bounds%begc:bounds%endc,-nlevsno+1:0)      ! partial volume of ice lens in layer
++    real(r8) :: eff_porosity(bounds%begc:bounds%endc,-nlevsno+1:0) ! effective porosity = porosity - vol_ice
+ 
+     character(len=*), parameter :: subname = 'BulkFlux_SnowPercolation'
+     !-----------------------------------------------------------------------
+@@ -2056,8 +2056,8 @@
+     integer :: mssi(bounds%begc:bounds%endc)    ! node index
+     integer :: neibor                           ! adjacent node selected for combination
+     real(r8):: h2osno_total(bounds%begc:bounds%endc) ! total snow water (mm H2O)
+-    real(r8):: zwice(:, :)  ! total ice mass in snow, for bulk and each tracer
+-    real(r8):: zwliq(:, :)  ! total liquid water in snow, for bulk and each tracer
++    real(r8):: zwice(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc)  ! total ice mass in snow, for bulk and each tracer
++    real(r8):: zwliq(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc)  ! total liquid water in snow, for bulk and each tracer
+     real(r8):: dzminloc(nlevsno)  ! minimum thickness of snow layer (local)
+     real(r8):: dtime                            !land model time step (sec)
+ 
+@@ -2478,36 +2478,36 @@
+     integer  :: i_bulk                                   ! index of bulk water
+     real(r8) :: drr                                      ! thickness of the combined [m]
+     integer  :: msno                                     ! number of snow layer 1 (top) to msno (bottom)
+-    real(r8) :: dzsno(:, :)   ! Snow layer thickness [m]
+-    real(r8) :: swice(:, :, :) ! Partial volume of ice, for bulk and each tracer [m3/m3]
+-    real(r8) :: swliq(:, :, :) ! Partial volume of liquid water, for bulk and each tracer [m3/m3]
+-    real(r8) :: tsno(:, :)   ! Nodel temperature [K]
++    real(r8) :: dzsno(bounds%begc:bounds%endc,nlevsno)   ! Snow layer thickness [m]
++    real(r8) :: swice(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc, nlevsno) ! Partial volume of ice, for bulk and each tracer [m3/m3]
++    real(r8) :: swliq(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc, nlevsno) ! Partial volume of liquid water, for bulk and each tracer [m3/m3]
++    real(r8) :: tsno(bounds%begc:bounds%endc ,nlevsno)   ! Nodel temperature [K]
+     real(r8) :: zwice(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end) ! temporary
+     real(r8) :: zwliq(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end) ! temporary
+     real(r8) :: propor                                   ! temporary
+     real(r8) :: dtdz                                     ! temporary
+     ! temporary variables mimicking the structure of other layer division variables
+-    real(r8) :: mbc_phi(:, :) ! mass of BC in each snow layer
++    real(r8) :: mbc_phi(bounds%begc:bounds%endc,nlevsno) ! mass of BC in each snow layer
+     real(r8) :: zmbc_phi                                 ! temporary
+-    real(r8) :: mbc_pho(:, :) ! mass of BC in each snow layer
++    real(r8) :: mbc_pho(bounds%begc:bounds%endc,nlevsno) ! mass of BC in each snow layer
+     real(r8) :: zmbc_pho                                 ! temporary
+-    real(r8) :: moc_phi(:, :) ! mass of OC in each snow layer
++    real(r8) :: moc_phi(bounds%begc:bounds%endc,nlevsno) ! mass of OC in each snow layer
+     real(r8) :: zmoc_phi                                 ! temporary
+-    real(r8) :: moc_pho(:, :) ! mass of OC in each snow layer
++    real(r8) :: moc_pho(bounds%begc:bounds%endc,nlevsno) ! mass of OC in each snow layer
+     real(r8) :: zmoc_pho                                 ! temporary
+-    real(r8) :: mdst1(:, :)   ! mass of dust 1 in each snow layer
++    real(r8) :: mdst1(bounds%begc:bounds%endc,nlevsno)   ! mass of dust 1 in each snow layer
+     real(r8) :: zmdst1                                   ! temporary
+-    real(r8) :: mdst2(:, :)   ! mass of dust 2 in each snow layer
++    real(r8) :: mdst2(bounds%begc:bounds%endc,nlevsno)   ! mass of dust 2 in each snow layer
+     real(r8) :: zmdst2                                   ! temporary
+-    real(r8) :: mdst3(:, :)   ! mass of dust 3 in each snow layer
++    real(r8) :: mdst3(bounds%begc:bounds%endc,nlevsno)   ! mass of dust 3 in each snow layer
+     real(r8) :: zmdst3                                   ! temporary
+-    real(r8) :: mdst4(:, :)   ! mass of dust 4 in each snow layer
++    real(r8) :: mdst4(bounds%begc:bounds%endc,nlevsno)   ! mass of dust 4 in each snow layer
+     real(r8) :: zmdst4                                   ! temporary
+-    real(r8) :: rds(:, :)
++    real(r8) :: rds(bounds%begc:bounds%endc,nlevsno)
+     ! Variables for consistency check
+     real(r8) :: dztot(bounds%begc:bounds%endc)
+-    real(r8) :: snwicetot(:, :)
+-    real(r8) :: snwliqtot(:, :)
++    real(r8) :: snwicetot(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc)
++    real(r8) :: snwliqtot(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc)
+     real(r8) :: offset ! temporary
+     !-----------------------------------------------------------------------
+ 
+diff --git a/components/clm/src/biogeophys/SnowSnicarMod.F90 b/components/clm/src/biogeophys/SnowSnicarMod.F90
+--- a/components/clm/src/biogeophys/SnowSnicarMod.F90
++++ b/components/clm/src/biogeophys/SnowSnicarMod.F90
+@@ -1054,7 +1054,7 @@
+     integer :: rhos_idx                     ! snow aging lookup table snow density index [idx]
+     real(r8) :: t_snotop                    ! temperature at upper layer boundary [K]
+     real(r8) :: t_snobtm                    ! temperature at lower layer boundary [K]
+-    real(r8) :: dTdz(:, :)    ! snow temperature gradient (col,lyr) [K m-1]
++    real(r8) :: dTdz(bounds%begc:bounds%endc,-nlevsno:0)    ! snow temperature gradient (col,lyr) [K m-1]
+     real(r8) :: bst_tau                     ! snow aging parameter retrieved from lookup table [hour]
+     real(r8) :: bst_kappa                   ! snow aging parameter retrieved from lookup table [unitless]
+     real(r8) :: bst_drdt0                   ! snow aging parameter retrieved from lookup table [um hr-1]
+diff --git a/components/clm/src/biogeophys/SoilHydrologyMod.F90 b/components/clm/src/biogeophys/SoilHydrologyMod.F90
+--- a/components/clm/src/biogeophys/SoilHydrologyMod.F90
++++ b/components/clm/src/biogeophys/SoilHydrologyMod.F90
+@@ -175,7 +175,7 @@
+     !
+     ! !LOCAL VARIABLES:
+     integer :: j, fc, c
+-    real(r8) :: vol_ice(:, :) !partial volume of ice lens in layer
++    real(r8) :: vol_ice(bounds%begc:bounds%endc,1:nlevsoi) !partial volume of ice lens in layer
+     real(r8) :: icefrac_orig ! original formulation for icefrac
+ 
+     character(len=*), parameter :: subname = 'SetSoilWaterFractions'
+@@ -597,7 +597,7 @@
+      integer  :: c,j,fc,i                                ! indices
+      real(r8) :: dtime                                   ! land model time step (sec)
+      real(r8) :: xs(bounds%begc:bounds%endc)             ! water needed to bring soil moisture to watmin (mm)
+-     real(r8) :: dzmm(:, :) ! layer thickness (mm)
++     real(r8) :: dzmm(bounds%begc:bounds%endc,1:nlevsoi) ! layer thickness (mm)
+      integer  :: jwt(bounds%begc:bounds%endc)            ! index of the soil layer right above the water table (-)
+      real(r8) :: rsub_bot(bounds%begc:bounds%endc)       ! subsurface runoff - bottom drainage (mm/s)
+      real(r8) :: rsub_top(bounds%begc:bounds%endc)       ! subsurface runoff - topographic control (mm/s)
+@@ -911,7 +911,7 @@
+      integer  :: c,j,fc,i                                ! indices
+      real(r8) :: dtime                                   ! land model time step (sec)
+      real(r8) :: xs(bounds%begc:bounds%endc)             ! water needed to bring soil moisture to watmin (mm)
+-     real(r8) :: dzmm(:, :) ! layer thickness (mm)
++     real(r8) :: dzmm(bounds%begc:bounds%endc,1:nlevsoi) ! layer thickness (mm)
+      integer  :: jwt(bounds%begc:bounds%endc)            ! index of the soil layer right above the water table (-)
+      real(r8) :: rsub_bot(bounds%begc:bounds%endc)       ! subsurface runoff - bottom drainage (mm/s)
+      real(r8) :: rsub_top(bounds%begc:bounds%endc)       ! subsurface runoff - topographic control (mm/s)
+@@ -1713,7 +1713,7 @@
+      character(len=32) :: subname = 'PerchedLateralFlow' ! subroutine name
+      integer  :: c,j,fc,i                                ! indices
+      real(r8) :: dtime                                   ! land model time step (sec)
+-     real(r8) :: dzmm(:, :) ! layer thickness (mm)
++     real(r8) :: dzmm(bounds%begc:bounds%endc,1:nlevsoi) ! layer thickness (mm)
+      real(r8) :: wtsub                                   ! summation of hk*dzmm for layers below water table (mm**2/s)
+      real(r8) :: icefracsum                              ! summation of icefrac*dzmm of layers below water table (-)
+      real(r8) :: fracice_rsub(bounds%begc:bounds%endc)   ! fractional impermeability of soil layers (-)
+@@ -1971,7 +1971,7 @@
+      integer  :: c,j,fc,i                                ! indices
+      real(r8) :: dtime                                   ! land model time step (sec)
+      real(r8) :: xs(bounds%begc:bounds%endc)             ! water needed to bring soil moisture to watmin (mm)
+-     real(r8) :: dzmm(:, :) ! layer thickness (mm)
++     real(r8) :: dzmm(bounds%begc:bounds%endc,1:nlevsoi) ! layer thickness (mm)
+      integer  :: jwt(bounds%begc:bounds%endc)            ! index of the soil layer right above the water table (-)
+      real(r8) :: rsub_bot(bounds%begc:bounds%endc)       ! subsurface runoff - bottom drainage (mm/s)
+      real(r8) :: rsub_top(bounds%begc:bounds%endc)       ! subsurface runoff - topographic control (mm/s)
+diff --git a/components/clm/src/biogeophys/SoilMoistStressMod.F90 b/components/clm/src/biogeophys/SoilMoistStressMod.F90
+--- a/components/clm/src/biogeophys/SoilMoistStressMod.F90
++++ b/components/clm/src/biogeophys/SoilMoistStressMod.F90
+@@ -482,7 +482,7 @@
+     ! !LOCAL VARIABLES:
+     integer :: p, f, j, c, l                                   ! indices
+     real(r8) :: smp_node, s_node                               ! temporary variables
+-    real(r8) :: rootfr_unf(:, :) ! Rootfraction defined for unfrozen layers only.
++    real(r8) :: rootfr_unf(bounds%begp:bounds%endp,1:nlevgrnd) ! Rootfraction defined for unfrozen layers only.
+     character(len=32) :: subname = 'calc_root_moist_stress'    ! subroutine name
+     !------------------------------------------------------------------------------
+ 
+diff --git a/components/clm/src/biogeophys/SoilTemperatureMod.F90 b/components/clm/src/biogeophys/SoilTemperatureMod.F90
+--- a/components/clm/src/biogeophys/SoilTemperatureMod.F90
++++ b/components/clm/src/biogeophys/SoilTemperatureMod.F90
+@@ -146,13 +146,13 @@
+     integer  :: fl                                                       ! urban filtered landunit indices
+     integer  :: jtop(bounds%begc:bounds%endc)                            ! top level at each column
+     real(r8) :: dtime                                                    ! land model time step (sec)
+-    real(r8) :: cv (:, :)         ! heat capacity [J/(m2 K)]
+-    real(r8) :: tk (:, :)         ! thermal conductivity [W/(m K)]
+-    real(r8) :: fn (:, :)         ! heat diffusion through the layer interface [W/m2]
+-    real(r8) :: fn1(:, :)         ! heat diffusion through the layer interface [W/m2]
++    real(r8) :: cv (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)         ! heat capacity [J/(m2 K)]
++    real(r8) :: tk (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)         ! thermal conductivity [W/(m K)]
++    real(r8) :: fn (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)         ! heat diffusion through the layer interface [W/m2]
++    real(r8) :: fn1(bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)         ! heat diffusion through the layer interface [W/m2]
+     real(r8) :: dzm                                                      ! used in computing tridiagonal matrix
+     real(r8) :: dzp                                                      ! used in computing tridiagonal matrix
+-    real(r8) :: sabg_lyr_col(:, :)       ! absorbed solar radiation (col,lyr) [W/m2]
++    real(r8) :: sabg_lyr_col(bounds%begc:bounds%endc,-nlevsno+1:1)       ! absorbed solar radiation (col,lyr) [W/m2]
+     real(r8) :: eflx_gnet_top                                            ! net energy flux into surface layer, patch-level [W/m2]
+     real(r8) :: hs_top(bounds%begc:bounds%endc)                          ! net energy flux into surface layer (col) [W/m2]
+     logical  :: cool_on(bounds%begl:bounds%endl)                         ! is urban air conditioning on?
+@@ -160,9 +160,9 @@
+     real(r8) :: fn_h2osfc(bounds%begc:bounds%endc)                       ! heat diffusion through standing-water/soil interface [W/m2]
+     real(r8) :: dz_h2osfc(bounds%begc:bounds%endc)                       ! height of standing surface water [m]
+     integer, parameter :: nband=5
+-    real(r8) :: bmatrix(:, :, :) ! banded matrix for numerical solution of temperature
+-    real(r8) :: tvector(:, :)       ! initial temperature solution [K]
+-    real(r8) :: rvector(:, :)       ! RHS vector for numerical solution of temperature
++    real(r8) :: bmatrix(bounds%begc:bounds%endc,nband,-nlevsno:nlevgrnd) ! banded matrix for numerical solution of temperature
++    real(r8) :: tvector(bounds%begc:bounds%endc,-nlevsno:nlevgrnd)       ! initial temperature solution [K]
++    real(r8) :: rvector(bounds%begc:bounds%endc,-nlevsno:nlevgrnd)       ! RHS vector for numerical solution of temperature
+     real(r8) :: tk_h2osfc(bounds%begc:bounds%endc)                       ! thermal conductivity of h2osfc [W/(m K)] [col]
+     real(r8) :: dhsdT(bounds%begc:bounds%endc)                           ! temperature derivative of "hs" [col]
+     real(r8) :: hs_soil(bounds%begc:bounds%endc)                         ! heat flux on soil [W/m2]
+@@ -1057,14 +1057,14 @@
+     real(r8) :: dtime                              !land model time step (sec)
+     real(r8) :: heatr                              !energy residual or loss after melting or freezing
+     real(r8) :: temp1                              !temporary variables [kg/m2]
+-    real(r8) :: hm(:, :)    !energy residual [W/m2]
+-    real(r8) :: xm(:, :)    !melting or freezing within a time step [kg/m2]
+-    real(r8) :: wmass0(:, :)!initial mass of ice and liquid (kg/m2)
+-    real(r8) :: wice0 (:, :)!initial mass of ice (kg/m2)
+-    real(r8) :: wliq0 (:, :)!initial mass of liquid (kg/m2)
+-    real(r8) :: supercool(:, :)        !supercooled water in soil (kg/m2) 
++    real(r8) :: hm(bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)    !energy residual [W/m2]
++    real(r8) :: xm(bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)    !melting or freezing within a time step [kg/m2]
++    real(r8) :: wmass0(bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)!initial mass of ice and liquid (kg/m2)
++    real(r8) :: wice0 (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)!initial mass of ice (kg/m2)
++    real(r8) :: wliq0 (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)!initial mass of liquid (kg/m2)
++    real(r8) :: supercool(bounds%begc:bounds%endc,nlevgrnd)        !supercooled water in soil (kg/m2) 
+     real(r8) :: propor                             !proportionality constant (-)
+-    real(r8) :: tinc(:, :)  !t(n+1)-t(n) [K]
++    real(r8) :: tinc(bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)  !t(n+1)-t(n) [K]
+     real(r8) :: smp                                !frozen water potential (mm)
+     !-----------------------------------------------------------------------
+ 
+@@ -1811,11 +1811,11 @@
+     ! !LOCAL VARIABLES:
+     integer  :: j,c                                                     ! indices
+     integer  :: fc                                                      ! lake filtered column indices
+-    real(r8) :: rt (:, :)        ! "r" vector for tridiagonal solution
++    real(r8) :: rt (bounds%begc:bounds%endc,-nlevsno+1:nlevgrnd)        ! "r" vector for tridiagonal solution
+     real(r8) :: fn_h2osfc(bounds%begc:bounds%endc)                      ! heat diffusion through standing-water/soil interface [W/m2]
+-    real(r8) :: rt_snow(:, :)            ! RHS vector corresponding to snow layers
+-    real(r8) :: rt_ssw(:, :)                       ! RHS vector corresponding to standing surface water
+-    real(r8) :: rt_soil(:, :)             ! RHS vector corresponding to soil layer
++    real(r8) :: rt_snow(bounds%begc:bounds%endc,-nlevsno:-1)            ! RHS vector corresponding to snow layers
++    real(r8) :: rt_ssw(bounds%begc:bounds%endc,1)                       ! RHS vector corresponding to standing surface water
++    real(r8) :: rt_soil(bounds%begc:bounds%endc,1:nlevgrnd)             ! RHS vector corresponding to soil layer
+     !-----------------------------------------------------------------------
+ 
+     ! Enforce expected array sizes
+@@ -2250,13 +2250,13 @@
+     integer  :: fc                                                             ! lake filtered column indices
+     real(r8) :: dzm                                                            ! used in computing tridiagonal matrix
+     real(r8) :: dzp                                                            ! used in computing tridiagonal matrix
+-    real(r8) :: bmatrix_snow(:, :, :)  ! block-diagonal matrix for snow layers
+-    real(r8) :: bmatrix_ssw(:, :, :)   ! block-diagonal matrix for standing surface water
+-    real(r8) :: bmatrix_soil(:, :, :)  ! block-diagonal matrix for soil layers
+-    real(r8) :: bmatrix_snow_soil(:, :, :)         ! off-diagonal matrix for snow-soil interaction
+-    real(r8) :: bmatrix_ssw_soil(:, :, :)          ! off-diagonal matrix for standing surface water-soil interaction
+-    real(r8) :: bmatrix_soil_snow(:, :, :)         ! off-diagonal matrix for soil-snow interaction
+-    real(r8) :: bmatrix_soil_ssw(:, :, :)          ! off-diagonal matrix for soil-standing surface water interaction
++    real(r8) :: bmatrix_snow(bounds%begc:bounds%endc,nband,-nlevsno:-1      )  ! block-diagonal matrix for snow layers
++    real(r8) :: bmatrix_ssw(bounds%begc:bounds%endc,nband,       0:0       )   ! block-diagonal matrix for standing surface water
++    real(r8) :: bmatrix_soil(bounds%begc:bounds%endc,nband,       1:nlevgrnd)  ! block-diagonal matrix for soil layers
++    real(r8) :: bmatrix_snow_soil(bounds%begc:bounds%endc,nband,-1:-1)         ! off-diagonal matrix for snow-soil interaction
++    real(r8) :: bmatrix_ssw_soil(bounds%begc:bounds%endc,nband, 0:0 )          ! off-diagonal matrix for standing surface water-soil interaction
++    real(r8) :: bmatrix_soil_snow(bounds%begc:bounds%endc,nband, 1:1 )         ! off-diagonal matrix for soil-snow interaction
++    real(r8) :: bmatrix_soil_ssw(bounds%begc:bounds%endc,nband, 1:1 )          ! off-diagonal matrix for soil-standing surface water interaction
+     !-----------------------------------------------------------------------
+ 
+     ! Enforce expected array sizes
+diff --git a/components/clm/src/biogeophys/SoilWaterMovementMod.F90 b/components/clm/src/biogeophys/SoilWaterMovementMod.F90
+--- a/components/clm/src/biogeophys/SoilWaterMovementMod.F90
++++ b/components/clm/src/biogeophys/SoilWaterMovementMod.F90
+@@ -523,47 +523,47 @@
+     integer  :: p,c,fc,j                                     ! do loop indices
+     integer  :: jtop(bounds%begc:bounds%endc)                ! top level at each column
+     real(r8) :: dtime                                        ! land model time step (sec)
+-    real(r8) :: hk(:, :)        ! hydraulic conductivity [mm h2o/s]
+-    real(r8) :: dhkdw(:, :)     ! d(hk)/d(vol_liq)
+-    real(r8) :: amx(:, :)     ! "a" left off diagonal of tridiagonal matrix
+-    real(r8) :: bmx(:, :)     ! "b" diagonal column for tridiagonal matrix
+-    real(r8) :: cmx(:, :)     ! "c" right off diagonal tridiagonal matrix
+-    real(r8) :: rmx(:, :)     ! "r" forcing term of tridiagonal matrix
+-    real(r8) :: zmm(:, :)     ! layer depth [mm]
+-    real(r8) :: dzmm(:, :)    ! layer thickness [mm]
++    real(r8) :: hk(bounds%begc:bounds%endc,1:nlevsoi)        ! hydraulic conductivity [mm h2o/s]
++    real(r8) :: dhkdw(bounds%begc:bounds%endc,1:nlevsoi)     ! d(hk)/d(vol_liq)
++    real(r8) :: amx(bounds%begc:bounds%endc,1:nlevsoi+1)     ! "a" left off diagonal of tridiagonal matrix
++    real(r8) :: bmx(bounds%begc:bounds%endc,1:nlevsoi+1)     ! "b" diagonal column for tridiagonal matrix
++    real(r8) :: cmx(bounds%begc:bounds%endc,1:nlevsoi+1)     ! "c" right off diagonal tridiagonal matrix
++    real(r8) :: rmx(bounds%begc:bounds%endc,1:nlevsoi+1)     ! "r" forcing term of tridiagonal matrix
++    real(r8) :: zmm(bounds%begc:bounds%endc,1:nlevsoi+1)     ! layer depth [mm]
++    real(r8) :: dzmm(bounds%begc:bounds%endc,1:nlevsoi+1)    ! layer thickness [mm]
+     real(r8) :: den                                          ! used in calculating qin, qout
+-    real(r8) :: dqidw0(:, :)  ! d(qin)/d(vol_liq(i-1))
+-    real(r8) :: dqidw1(:, :)  ! d(qin)/d(vol_liq(i))
+-    real(r8) :: dqodw1(:, :)  ! d(qout)/d(vol_liq(i))
+-    real(r8) :: dqodw2(:, :)  ! d(qout)/d(vol_liq(i+1))
+-    real(r8) :: dsmpdw(:, :)  ! d(smp)/d(vol_liq)
++    real(r8) :: dqidw0(bounds%begc:bounds%endc,1:nlevsoi+1)  ! d(qin)/d(vol_liq(i-1))
++    real(r8) :: dqidw1(bounds%begc:bounds%endc,1:nlevsoi+1)  ! d(qin)/d(vol_liq(i))
++    real(r8) :: dqodw1(bounds%begc:bounds%endc,1:nlevsoi+1)  ! d(qout)/d(vol_liq(i))
++    real(r8) :: dqodw2(bounds%begc:bounds%endc,1:nlevsoi+1)  ! d(qout)/d(vol_liq(i+1))
++    real(r8) :: dsmpdw(bounds%begc:bounds%endc,1:nlevsoi+1)  ! d(smp)/d(vol_liq)
+     real(r8) :: num                                          ! used in calculating qin, qout
+-    real(r8) :: qin(:, :)     ! flux of water into soil layer [mm h2o/s]
+-    real(r8) :: qout(:, :)    ! flux of water out of soil layer [mm h2o/s]
++    real(r8) :: qin(bounds%begc:bounds%endc,1:nlevsoi+1)     ! flux of water into soil layer [mm h2o/s]
++    real(r8) :: qout(bounds%begc:bounds%endc,1:nlevsoi+1)    ! flux of water out of soil layer [mm h2o/s]
+     real(r8) :: s_node                                       ! soil wetness
+     real(r8) :: s1                                           ! "s" at interface of layer
+     real(r8) :: s2                                           ! k*s**(2b+2)
+-    real(r8) :: smp(:, :)       ! soil matrix potential [mm]
++    real(r8) :: smp(bounds%begc:bounds%endc,1:nlevsoi)       ! soil matrix potential [mm]
+     real(r8) :: sdamp                                        ! extrapolates soiwat dependence of evaporation
+     integer  :: pi                                           ! patch index
+     real(r8) :: temp(bounds%begc:bounds%endc)                ! accumulator for rootr weighting
+     integer  :: jwt(bounds%begc:bounds%endc)                 ! index of the soil layer right above the water table (-)
+     real(r8) :: smp1,dsmpdw1,wh,wh_zwt,ka
+-    real(r8) :: dwat2(:, :)
++    real(r8) :: dwat2(bounds%begc:bounds%endc,1:nlevsoi+1)
+     real(r8) :: dzq                                          ! used in calculating qin, qout (difference in equilbirium matric potential)
+-    real(r8) :: zimm(:, :)      ! layer interface depth [mm]
+-    real(r8) :: zq(:, :)      ! equilibrium matric potential for each layer [mm]
+-    real(r8) :: vol_eq(:, :)  ! equilibrium volumetric water content
++    real(r8) :: zimm(bounds%begc:bounds%endc,0:nlevsoi)      ! layer interface depth [mm]
++    real(r8) :: zq(bounds%begc:bounds%endc,1:nlevsoi+1)      ! equilibrium matric potential for each layer [mm]
++    real(r8) :: vol_eq(bounds%begc:bounds%endc,1:nlevsoi+1)  ! equilibrium volumetric water content
+     real(r8) :: tempi                                        ! temp variable for calculating vol_eq
+     real(r8) :: temp0                                        ! temp variable for calculating vol_eq
+     real(r8) :: voleq1                                       ! temp variable for calculating vol_eq
+     real(r8) :: zwtmm(bounds%begc:bounds%endc)               ! water table depth [mm]
+-    real(r8) :: imped(:, :)             
+-    real(r8) :: vol_ice(:, :)
++    real(r8) :: imped(bounds%begc:bounds%endc,1:nlevsoi)             
++    real(r8) :: vol_ice(bounds%begc:bounds%endc,1:nlevsoi)
+     real(r8) :: z_mid
+     real(r8) :: vwc_zwt(bounds%begc:bounds%endc)
+-    real(r8) :: vwc_liq(:, :) ! liquid volumetric water content
+-    real(r8) :: smp_grad(:, :)
++    real(r8) :: vwc_liq(bounds%begc:bounds%endc,1:nlevsoi+1) ! liquid volumetric water content
++    real(r8) :: smp_grad(bounds%begc:bounds%endc,1:nlevsoi+1)
+     real(r8) :: dsmpds                                       !temporary variable
+     real(r8) :: dhkds                                        !temporary variable
+     real(r8) :: hktmp                                        !temporary variable
+@@ -1105,28 +1105,28 @@
+     integer  :: p,c,fc,j                                     ! do loop indices
+     integer  :: jtop                                         ! top level at each column
+     real(r8) :: dtime                                        ! land model time step (sec)
+-    real(r8) :: hk(:, :)        ! hydraulic conductivity [mm h2o/s]
+-    real(r8) :: smp(:, :)       ! soil matrix potential [mm]
+-    real(r8) :: dhkdw(:, :)     ! d(hk)/d(vol_liq)
+-    real(r8) :: dsmpdw(:, :)    ! d(smp)/d(vol_liq)
+-    real(r8) :: imped(:, :)
+-    real(r8) :: rmx_save(:, :)  ! residual vector
+-    real(r8) :: vwc_save(:, :)  ! liquid volumetric water content
++    real(r8) :: hk(bounds%begc:bounds%endc,1:nlevsoi)        ! hydraulic conductivity [mm h2o/s]
++    real(r8) :: smp(bounds%begc:bounds%endc,1:nlevsoi)       ! soil matrix potential [mm]
++    real(r8) :: dhkdw(bounds%begc:bounds%endc,1:nlevsoi)     ! d(hk)/d(vol_liq)
++    real(r8) :: dsmpdw(bounds%begc:bounds%endc,1:nlevsoi)    ! d(smp)/d(vol_liq)
++    real(r8) :: imped(bounds%begc:bounds%endc,1:nlevsoi)
++    real(r8) :: rmx_save(bounds%begc:bounds%endc,1:nlevsoi)  ! residual vector
++    real(r8) :: vwc_save(bounds%begc:bounds%endc,1:nlevsoi)  ! liquid volumetric water content
+     real(r8) :: rhs(1:nlevsoi)                               ! RHS vector for input to lapack
+ 
+-    real(r8) :: vwc_liq(:, :)   ! liquid volumetric water content
+-    real(r8) :: dt_dz(:, :)     !temporary variable
+-    real(r8) :: qin(:, :)       ! flux of water into soil layer [mm h2o/s]
+-    real(r8) :: qout(:, :)      ! flux of water out of soil layer [mm h2o/s]
+-    real(r8) :: dqidw0(:, :)    ! d(qin)/d(vol_liq(i-1))
+-    real(r8) :: dqidw1(:, :)    ! d(qin)/d(vol_liq(i))
+-    real(r8) :: dqodw1(:, :)    ! d(qout)/d(vol_liq(i))
+-    real(r8) :: dqodw2(:, :)    ! d(qout)/d(vol_liq(i+1))
+-    real(r8) :: dwat(:, :)
+-    real(r8) :: amx(:, :)       ! "a" left off diagonal of tridiagonal matrix
+-    real(r8) :: bmx(:, :)       ! "b" diagonal column for tridiagonal matrix
+-    real(r8) :: cmx(:, :)       ! "c" right off diagonal tridiagonal matrix
+-    real(r8) :: rmx(:, :)       ! "r" forcing term of tridiagonal matrix
++    real(r8) :: vwc_liq(bounds%begc:bounds%endc,1:nlevsoi)   ! liquid volumetric water content
++    real(r8) :: dt_dz(bounds%begc:bounds%endc,1:nlevsoi)     !temporary variable
++    real(r8) :: qin(bounds%begc:bounds%endc,1:nlevsoi)       ! flux of water into soil layer [mm h2o/s]
++    real(r8) :: qout(bounds%begc:bounds%endc,1:nlevsoi)      ! flux of water out of soil layer [mm h2o/s]
++    real(r8) :: dqidw0(bounds%begc:bounds%endc,1:nlevsoi)    ! d(qin)/d(vol_liq(i-1))
++    real(r8) :: dqidw1(bounds%begc:bounds%endc,1:nlevsoi)    ! d(qin)/d(vol_liq(i))
++    real(r8) :: dqodw1(bounds%begc:bounds%endc,1:nlevsoi)    ! d(qout)/d(vol_liq(i))
++    real(r8) :: dqodw2(bounds%begc:bounds%endc,1:nlevsoi)    ! d(qout)/d(vol_liq(i+1))
++    real(r8) :: dwat(bounds%begc:bounds%endc,1:nlevsoi)
++    real(r8) :: amx(bounds%begc:bounds%endc,1:nlevsoi)       ! "a" left off diagonal of tridiagonal matrix
++    real(r8) :: bmx(bounds%begc:bounds%endc,1:nlevsoi)       ! "b" diagonal column for tridiagonal matrix
++    real(r8) :: cmx(bounds%begc:bounds%endc,1:nlevsoi)       ! "c" right off diagonal tridiagonal matrix
++    real(r8) :: rmx(bounds%begc:bounds%endc,1:nlevsoi)       ! "r" forcing term of tridiagonal matrix
+     real(r8) :: dLow(1:nlevsoi-1)                            ! lower diagonal vector
+     real(r8) :: dUpp(1:nlevsoi-1)                            ! upper diagonal vector
+     real(r8) :: diag(1:nlevsoi)                              ! diagonal vector
+@@ -1159,8 +1159,8 @@
+ ! temporarily use local variables for the following
+     real(r8) :: vwc_liq_ub(bounds%begc:bounds%endc)   ! liquid volumetric water content at upper boundary
+     real(r8) :: vwc_liq_lb(bounds%begc:bounds%endc)   ! liquid volumetric water content at lower boundary
+-    real(r8) :: vLiqIter(:, :)   !  iteration increment for the volumetric liquid water content (v/v)
+-    real(r8) :: vLiqRes(:, :)   ! residual for the volumetric liquid water content (v/v)
++    real(r8) :: vLiqIter(bounds%begc:bounds%endc,1:nlevsoi)   !  iteration increment for the volumetric liquid water content (v/v)
++    real(r8) :: vLiqRes(bounds%begc:bounds%endc,1:nlevsoi)   ! residual for the volumetric liquid water content (v/v)
+ 
+     real(r8) :: dwat_temp
+     !-----------------------------------------------------------------------
+diff --git a/components/clm/src/biogeophys/SurfaceAlbedoMod.F90 b/components/clm/src/biogeophys/SurfaceAlbedoMod.F90
+--- a/components/clm/src/biogeophys/SurfaceAlbedoMod.F90
++++ b/components/clm/src/biogeophys/SurfaceAlbedoMod.F90
+@@ -308,31 +308,31 @@
+     real(r8) :: bsai(bounds%begp:bounds%endp)                                             ! sai buried by snow: tsai - esai
+     real(r8) :: coszen_gcell    (bounds%begg:bounds%endg)                                 ! cosine solar zenith angle for next time step (grc)
+     real(r8) :: coszen_patch    (bounds%begp:bounds%endp)                                 ! cosine solar zenith angle for next time step (patch)
+-    real(r8) :: rho(:, :)                                       ! leaf/stem refl weighted by fraction LAI and SAI
+-    real(r8) :: tau(:, :)                                       ! leaf/stem tran weighted by fraction LAI and SAI
++    real(r8) :: rho(bounds%begp:bounds%endp,numrad)                                       ! leaf/stem refl weighted by fraction LAI and SAI
++    real(r8) :: tau(bounds%begp:bounds%endp,numrad)                                       ! leaf/stem tran weighted by fraction LAI and SAI
+     real(r8) :: h2osno_total    (bounds%begc:bounds%endc)                                 ! total snow water (mm H2O)
+-    real(r8) :: albsfc          (:, :)                          ! albedo of surface underneath snow (col,bnd) 
+-    real(r8) :: albsnd(:, :)                                    ! snow albedo (direct)
+-    real(r8) :: albsni(:, :)                                    ! snow albedo (diffuse)
+-    real(r8) :: albsnd_pur      (:, :)                          ! direct pure snow albedo (radiative forcing)
+-    real(r8) :: albsni_pur      (:, :)                          ! diffuse pure snow albedo (radiative forcing)
+-    real(r8) :: albsnd_bc       (:, :)                          ! direct snow albedo without BC (radiative forcing)
+-    real(r8) :: albsni_bc       (:, :)                          ! diffuse snow albedo without BC (radiative forcing)
+-    real(r8) :: albsnd_oc       (:, :)                          ! direct snow albedo without OC (radiative forcing)
+-    real(r8) :: albsni_oc       (:, :)                          ! diffuse snow albedo without OC (radiative forcing)
+-    real(r8) :: albsnd_dst      (:, :)                          ! direct snow albedo without dust (radiative forcing)
+-    real(r8) :: albsni_dst      (:, :)                          ! diffuse snow albedo without dust (radiative forcing)
+-    real(r8) :: flx_absd_snw    (:, :, :)             ! flux absorption factor for just snow (direct) [frc]
+-    real(r8) :: flx_absi_snw    (:, :, :)             ! flux absorption factor for just snow (diffuse) [frc]
+-    real(r8) :: foo_snw         (:, :, :)             ! dummy array for forcing calls
+-    real(r8) :: h2osno_liq      (:, :)                    ! liquid snow content (col,lyr) [kg m-2]
+-    real(r8) :: h2osno_ice      (:, :)                    ! ice content in snow (col,lyr) [kg m-2]
+-    integer  :: snw_rds_in      (:, :)                    ! snow grain size sent to SNICAR (col,lyr) [microns]
+-    real(r8) :: mss_cnc_aer_in_frc_pur (:, :, :) ! mass concentration of aerosol species for forcing calculation (zero) (col,lyr,aer) [kg kg-1]
+-    real(r8) :: mss_cnc_aer_in_frc_bc  (:, :, :) ! mass concentration of aerosol species for BC forcing (col,lyr,aer) [kg kg-1]
+-    real(r8) :: mss_cnc_aer_in_frc_oc  (:, :, :) ! mass concentration of aerosol species for OC forcing (col,lyr,aer) [kg kg-1]
+-    real(r8) :: mss_cnc_aer_in_frc_dst (:, :, :) ! mass concentration of aerosol species for dust forcing (col,lyr,aer) [kg kg-1]
+-    real(r8) :: mss_cnc_aer_in_fdb     (:, :, :) ! mass concentration of all aerosol species for feedback calculation (col,lyr,aer) [kg kg-1]
++    real(r8) :: albsfc          (bounds%begc:bounds%endc,numrad)                          ! albedo of surface underneath snow (col,bnd) 
++    real(r8) :: albsnd(bounds%begc:bounds%endc,numrad)                                    ! snow albedo (direct)
++    real(r8) :: albsni(bounds%begc:bounds%endc,numrad)                                    ! snow albedo (diffuse)
++    real(r8) :: albsnd_pur      (bounds%begc:bounds%endc,numrad)                          ! direct pure snow albedo (radiative forcing)
++    real(r8) :: albsni_pur      (bounds%begc:bounds%endc,numrad)                          ! diffuse pure snow albedo (radiative forcing)
++    real(r8) :: albsnd_bc       (bounds%begc:bounds%endc,numrad)                          ! direct snow albedo without BC (radiative forcing)
++    real(r8) :: albsni_bc       (bounds%begc:bounds%endc,numrad)                          ! diffuse snow albedo without BC (radiative forcing)
++    real(r8) :: albsnd_oc       (bounds%begc:bounds%endc,numrad)                          ! direct snow albedo without OC (radiative forcing)
++    real(r8) :: albsni_oc       (bounds%begc:bounds%endc,numrad)                          ! diffuse snow albedo without OC (radiative forcing)
++    real(r8) :: albsnd_dst      (bounds%begc:bounds%endc,numrad)                          ! direct snow albedo without dust (radiative forcing)
++    real(r8) :: albsni_dst      (bounds%begc:bounds%endc,numrad)                          ! diffuse snow albedo without dust (radiative forcing)
++    real(r8) :: flx_absd_snw    (bounds%begc:bounds%endc,-nlevsno+1:1,numrad)             ! flux absorption factor for just snow (direct) [frc]
++    real(r8) :: flx_absi_snw    (bounds%begc:bounds%endc,-nlevsno+1:1,numrad)             ! flux absorption factor for just snow (diffuse) [frc]
++    real(r8) :: foo_snw         (bounds%begc:bounds%endc,-nlevsno+1:1,numrad)             ! dummy array for forcing calls
++    real(r8) :: h2osno_liq      (bounds%begc:bounds%endc,-nlevsno+1:0)                    ! liquid snow content (col,lyr) [kg m-2]
++    real(r8) :: h2osno_ice      (bounds%begc:bounds%endc,-nlevsno+1:0)                    ! ice content in snow (col,lyr) [kg m-2]
++    integer  :: snw_rds_in      (bounds%begc:bounds%endc,-nlevsno+1:0)                    ! snow grain size sent to SNICAR (col,lyr) [microns]
++    real(r8) :: mss_cnc_aer_in_frc_pur (bounds%begc:bounds%endc,-nlevsno+1:0,sno_nbr_aer) ! mass concentration of aerosol species for forcing calculation (zero) (col,lyr,aer) [kg kg-1]
++    real(r8) :: mss_cnc_aer_in_frc_bc  (bounds%begc:bounds%endc,-nlevsno+1:0,sno_nbr_aer) ! mass concentration of aerosol species for BC forcing (col,lyr,aer) [kg kg-1]
++    real(r8) :: mss_cnc_aer_in_frc_oc  (bounds%begc:bounds%endc,-nlevsno+1:0,sno_nbr_aer) ! mass concentration of aerosol species for OC forcing (col,lyr,aer) [kg kg-1]
++    real(r8) :: mss_cnc_aer_in_frc_dst (bounds%begc:bounds%endc,-nlevsno+1:0,sno_nbr_aer) ! mass concentration of aerosol species for dust forcing (col,lyr,aer) [kg kg-1]
++    real(r8) :: mss_cnc_aer_in_fdb     (bounds%begc:bounds%endc,-nlevsno+1:0,sno_nbr_aer) ! mass concentration of all aerosol species for feedback calculation (col,lyr,aer) [kg kg-1]
+     real(r8), parameter :: mpe = 1.e-06_r8                                                ! prevents overflow for division by zero
+     integer , parameter :: nband =numrad                                                  ! number of solar radiation waveband classes
+     !-----------------------------------------------------------------------
+@@ -1226,7 +1226,7 @@
+      real(r8) :: gdir(bounds%begp:bounds%endp)    ! leaf projection in solar direction (0 to 1)
+      real(r8) :: twostext(bounds%begp:bounds%endp)! optical depth of direct beam per unit leaf area
+      real(r8) :: avmu(bounds%begp:bounds%endp)    ! average diffuse optical depth
+-     real(r8) :: omega(:, :)   ! fraction of intercepted radiation that is scattered (0 to 1)
++     real(r8) :: omega(bounds%begp:bounds%endp,numrad)   ! fraction of intercepted radiation that is scattered (0 to 1)
+      real(r8) :: omegal           ! omega for leaves
+      real(r8) :: betai            ! upscatter parameter for diffuse radiation
+      real(r8) :: betail           ! betai for leaves
+diff --git a/components/clm/src/biogeophys/SurfaceRadiationMod.F90 b/components/clm/src/biogeophys/SurfaceRadiationMod.F90
+--- a/components/clm/src/biogeophys/SurfaceRadiationMod.F90
++++ b/components/clm/src/biogeophys/SurfaceRadiationMod.F90
+@@ -514,10 +514,10 @@
+      real(r8) :: rvis                                ! reflected solar radiation [vis] (W/m**2)
+      real(r8) :: rnirSF                              ! snow-free reflected solar radiation [nir] (W/m**2)
+      real(r8) :: rvisSF                              ! snow-free reflected solar radiation [vis] (W/m**2)
+-     real(r8) :: trd(:, :) ! transmitted solar radiation: direct (W/m**2)
+-     real(r8) :: tri(:, :) ! transmitted solar radiation: diffuse (W/m**2)
+-     real(r8) :: cad(:, :) ! direct beam absorbed by canopy (W/m**2)
+-     real(r8) :: cai(:, :) ! diffuse radiation absorbed by canopy (W/m**2)
++     real(r8) :: trd(bounds%begp:bounds%endp,numrad) ! transmitted solar radiation: direct (W/m**2)
++     real(r8) :: tri(bounds%begp:bounds%endp,numrad) ! transmitted solar radiation: diffuse (W/m**2)
++     real(r8) :: cad(bounds%begp:bounds%endp,numrad) ! direct beam absorbed by canopy (W/m**2)
++     real(r8) :: cai(bounds%begp:bounds%endp,numrad) ! diffuse radiation absorbed by canopy (W/m**2)
+      real(r8) :: dtime                               ! land model time step (sec)
+      real(r8) :: sabg_snl_sum                        ! temporary, absorbed energy in all active snow layers [W/m2]
+      real(r8) :: absrad_pur                          ! temp: absorbed solar radiation by pure snow [W/m2]
+diff --git a/components/clm/src/biogeophys/TridiagonalMod.F90 b/components/clm/src/biogeophys/TridiagonalMod.F90
+--- a/components/clm/src/biogeophys/TridiagonalMod.F90
++++ b/components/clm/src/biogeophys/TridiagonalMod.F90
+@@ -47,7 +47,7 @@
+     real(r8), intent(inout) :: u(:, :) ! solution [col, j]
+     !
+     integer  :: j,ci,fc                   !indices
+-    real(r8) :: gam(:, :)      !temporary
++    real(r8) :: gam(bounds%begc:bounds%endc,lbj:ubj)      !temporary
+     real(r8) :: bet(bounds%begc:bounds%endc)              !temporary
+     !-----------------------------------------------------------------------
+ 
+diff --git a/components/clm/src/biogeophys/UrbanAlbedoMod.F90 b/components/clm/src/biogeophys/UrbanAlbedoMod.F90
+--- a/components/clm/src/biogeophys/UrbanAlbedoMod.F90
++++ b/components/clm/src/biogeophys/UrbanAlbedoMod.F90
+@@ -83,36 +83,36 @@
+     integer  :: num_solar                                            ! counter
+     real(r8) :: coszen             (bounds%begl:bounds%endl)         ! cosine solar zenith angle for next time step (landunit)
+     real(r8) :: zen                (bounds%begl:bounds%endl)         ! solar zenith angle (radians)
+-    real(r8) :: sdir               (:, :) ! direct beam solar radiation on horizontal surface
+-    real(r8) :: sdif               (:, :) ! diffuse solar radiation on horizontal surface
+-    real(r8) :: sdir_road          (:, :) ! direct beam solar radiation incident on road
+-    real(r8) :: sdif_road          (:, :) ! diffuse solar radiation incident on road
+-    real(r8) :: sdir_sunwall       (:, :) ! direct beam solar radiation (per unit wall area) incident on sunlit wall per unit incident flux
+-    real(r8) :: sdif_sunwall       (:, :) ! diffuse solar radiation (per unit wall area) incident on sunlit wall per unit incident flux
+-    real(r8) :: sdir_shadewall     (:, :) ! direct beam solar radiation (per unit wall area) incident on shaded wall per unit incident flux
+-    real(r8) :: sdif_shadewall     (:, :) ! diffuse solar radiation (per unit wall area) incident on shaded wall per unit incident flux
+-    real(r8) :: albsnd_roof        (:, :) ! snow albedo for roof (direct)
+-    real(r8) :: albsni_roof        (:, :) ! snow albedo for roof (diffuse)
+-    real(r8) :: albsnd_improad     (:, :) ! snow albedo for impervious road (direct)
+-    real(r8) :: albsni_improad     (:, :) ! snow albedo for impervious road (diffuse)
+-    real(r8) :: albsnd_perroad     (:, :) ! snow albedo for pervious road (direct)
+-    real(r8) :: albsni_perroad     (:, :) ! snow albedo for pervious road (diffuse)
+-    real(r8) :: alb_roof_dir_s     (:, :) ! direct roof albedo with snow effects
+-    real(r8) :: alb_roof_dif_s     (:, :) ! diffuse roof albedo with snow effects
+-    real(r8) :: alb_improad_dir_s  (:, :) ! direct impervious road albedo with snow effects
+-    real(r8) :: alb_perroad_dir_s  (:, :) ! direct pervious road albedo with snow effects
+-    real(r8) :: alb_improad_dif_s  (:, :) ! diffuse impervious road albedo with snow effects
+-    real(r8) :: alb_perroad_dif_s  (:, :) ! diffuse pervious road albedo with snow effects
+-    real(r8) :: sref_roof_dir      (:, :) ! direct  solar reflected by roof per unit ground area per unit incident flux   
+-    real(r8) :: sref_roof_dif      (:, :) ! diffuse solar reflected by roof per unit ground area per unit incident flux   
+-    real(r8) :: sref_sunwall_dir   (:, :) ! direct  solar reflected by sunwall per unit wall area per unit incident flux  
+-    real(r8) :: sref_sunwall_dif   (:, :) ! diffuse solar reflected by sunwall per unit wall area per unit incident flux  
+-    real(r8) :: sref_shadewall_dir (:, :) ! direct  solar reflected by shadewall per unit wall area per unit incident flux  
+-    real(r8) :: sref_shadewall_dif (:, :) ! diffuse solar reflected by shadewall per unit wall area per unit incident flux  
+-    real(r8) :: sref_improad_dir   (:, :) ! direct  solar reflected by impervious road per unit ground area per unit incident flux   
+-    real(r8) :: sref_improad_dif   (:, :) ! diffuse solar reflected by impervious road per unit ground area per unit incident flux   
+-    real(r8) :: sref_perroad_dir   (:, :) ! direct  solar reflected by pervious road per unit ground area per unit incident flux   
+-    real(r8) :: sref_perroad_dif   (:, :) ! diffuse solar reflected by pervious road per unit ground area per unit incident flux   
++    real(r8) :: sdir               (bounds%begl:bounds%endl, numrad) ! direct beam solar radiation on horizontal surface
++    real(r8) :: sdif               (bounds%begl:bounds%endl, numrad) ! diffuse solar radiation on horizontal surface
++    real(r8) :: sdir_road          (bounds%begl:bounds%endl, numrad) ! direct beam solar radiation incident on road
++    real(r8) :: sdif_road          (bounds%begl:bounds%endl, numrad) ! diffuse solar radiation incident on road
++    real(r8) :: sdir_sunwall       (bounds%begl:bounds%endl, numrad) ! direct beam solar radiation (per unit wall area) incident on sunlit wall per unit incident flux
++    real(r8) :: sdif_sunwall       (bounds%begl:bounds%endl, numrad) ! diffuse solar radiation (per unit wall area) incident on sunlit wall per unit incident flux
++    real(r8) :: sdir_shadewall     (bounds%begl:bounds%endl, numrad) ! direct beam solar radiation (per unit wall area) incident on shaded wall per unit incident flux
++    real(r8) :: sdif_shadewall     (bounds%begl:bounds%endl, numrad) ! diffuse solar radiation (per unit wall area) incident on shaded wall per unit incident flux
++    real(r8) :: albsnd_roof        (bounds%begl:bounds%endl, numrad) ! snow albedo for roof (direct)
++    real(r8) :: albsni_roof        (bounds%begl:bounds%endl, numrad) ! snow albedo for roof (diffuse)
++    real(r8) :: albsnd_improad     (bounds%begl:bounds%endl, numrad) ! snow albedo for impervious road (direct)
++    real(r8) :: albsni_improad     (bounds%begl:bounds%endl, numrad) ! snow albedo for impervious road (diffuse)
++    real(r8) :: albsnd_perroad     (bounds%begl:bounds%endl, numrad) ! snow albedo for pervious road (direct)
++    real(r8) :: albsni_perroad     (bounds%begl:bounds%endl, numrad) ! snow albedo for pervious road (diffuse)
++    real(r8) :: alb_roof_dir_s     (bounds%begl:bounds%endl, numrad) ! direct roof albedo with snow effects
++    real(r8) :: alb_roof_dif_s     (bounds%begl:bounds%endl, numrad) ! diffuse roof albedo with snow effects
++    real(r8) :: alb_improad_dir_s  (bounds%begl:bounds%endl, numrad) ! direct impervious road albedo with snow effects
++    real(r8) :: alb_perroad_dir_s  (bounds%begl:bounds%endl, numrad) ! direct pervious road albedo with snow effects
++    real(r8) :: alb_improad_dif_s  (bounds%begl:bounds%endl, numrad) ! diffuse impervious road albedo with snow effects
++    real(r8) :: alb_perroad_dif_s  (bounds%begl:bounds%endl, numrad) ! diffuse pervious road albedo with snow effects
++    real(r8) :: sref_roof_dir      (bounds%begl:bounds%endl, numrad) ! direct  solar reflected by roof per unit ground area per unit incident flux   
++    real(r8) :: sref_roof_dif      (bounds%begl:bounds%endl, numrad) ! diffuse solar reflected by roof per unit ground area per unit incident flux   
++    real(r8) :: sref_sunwall_dir   (bounds%begl:bounds%endl, numrad) ! direct  solar reflected by sunwall per unit wall area per unit incident flux  
++    real(r8) :: sref_sunwall_dif   (bounds%begl:bounds%endl, numrad) ! diffuse solar reflected by sunwall per unit wall area per unit incident flux  
++    real(r8) :: sref_shadewall_dir (bounds%begl:bounds%endl, numrad) ! direct  solar reflected by shadewall per unit wall area per unit incident flux  
++    real(r8) :: sref_shadewall_dif (bounds%begl:bounds%endl, numrad) ! diffuse solar reflected by shadewall per unit wall area per unit incident flux  
++    real(r8) :: sref_improad_dir   (bounds%begl:bounds%endl, numrad) ! direct  solar reflected by impervious road per unit ground area per unit incident flux   
++    real(r8) :: sref_improad_dif   (bounds%begl:bounds%endl, numrad) ! diffuse solar reflected by impervious road per unit ground area per unit incident flux   
++    real(r8) :: sref_perroad_dir   (bounds%begl:bounds%endl, numrad) ! direct  solar reflected by pervious road per unit ground area per unit incident flux   
++    real(r8) :: sref_perroad_dif   (bounds%begl:bounds%endl, numrad) ! diffuse solar reflected by pervious road per unit ground area per unit incident flux   
+     !-----------------------------------------------------------------------
+ 
+     associate(                                                        &
+diff --git a/components/clm/src/cpl/lilac/lnd_import_export.F90 b/components/clm/src/cpl/lilac/lnd_import_export.F90
+--- a/components/clm/src/cpl/lilac/lnd_import_export.F90
++++ b/components/clm/src/cpl/lilac/lnd_import_export.F90
+@@ -83,7 +83,7 @@
+     real(r8)                  :: forc_snowl(bounds%begg:bounds%endg)    ! snowfxl Atm flux  mm/s
+     real(r8)                  :: forc_noy(bounds%begg:bounds%endg)
+     real(r8)                  :: forc_nhx(bounds%begg:bounds%endg)
+-    real(r8)                  :: topo_grc(:, :)
++    real(r8)                  :: topo_grc(bounds%begg:bounds%endg, 0:glc_nec)
+     character(len=*), parameter :: subname='(lnd_import_export:import_fields)'
+ 
+     ! Constants to compute vapor pressure
+diff --git a/components/clm/src/cpl/nuopc/lnd_import_export.F90 b/components/clm/src/cpl/nuopc/lnd_import_export.F90
+--- a/components/clm/src/cpl/nuopc/lnd_import_export.F90
++++ b/components/clm/src/cpl/nuopc/lnd_import_export.F90
+@@ -405,9 +405,9 @@
+     real(r8)                  :: forc_snowl(bounds%begg:bounds%endg) ! snowfxl Atm flux  mm/s
+     real(r8)                  :: forc_noy(bounds%begg:bounds%endg)
+     real(r8)                  :: forc_nhx(bounds%begg:bounds%endg)
+-    real(r8)                  :: frac_grc(:, :)
+-    real(r8)                  :: topo_grc(:, :)
+-    real(r8)                  :: hflx_grc(:, :)
++    real(r8)                  :: frac_grc(bounds%begg:bounds%endg, 0:glc_nec)
++    real(r8)                  :: topo_grc(bounds%begg:bounds%endg, 0:glc_nec)
++    real(r8)                  :: hflx_grc(bounds%begg:bounds%endg, 0:glc_nec)
+     real(r8)                  :: icemask_grc(bounds%begg:bounds%endg)
+     real(r8)                  :: icemask_coupled_fluxes_grc(bounds%begg:bounds%endg)
+     character(len=*), parameter :: subname='(lnd_import_export:import_fields)'
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemCompetitionMod.F90
+@@ -214,22 +214,22 @@
+     real(r8) :: compet_decomp_nh4                                     ! (unitless) relative competitiveness of immobilizers for NH4
+     real(r8) :: compet_denit                                          ! (unitless) relative competitiveness of denitrifiers for NO3
+     real(r8) :: compet_nit                                            ! (unitless) relative competitiveness of nitrifiers for NH4
+-    real(r8) :: fpi_no3_vr(:, :)      ! fraction of potential immobilization supplied by no3(no units)
+-    real(r8) :: fpi_nh4_vr(:, :)      ! fraction of potential immobilization supplied by nh4 (no units)
+-    real(r8) :: sum_nh4_demand(:, :)
+-    real(r8) :: sum_nh4_demand_scaled(:, :)
+-    real(r8) :: sum_no3_demand(:, :)
+-    real(r8) :: sum_no3_demand_scaled(:, :)
+-    real(r8) :: sum_ndemand_vr(:, :) !total column N demand (gN/m3/s) at a given level
+-    real(r8) :: nuptake_prof(:, :)
++    real(r8) :: fpi_no3_vr(bounds%begc:bounds%endc,1:nlevdecomp)      ! fraction of potential immobilization supplied by no3(no units)
++    real(r8) :: fpi_nh4_vr(bounds%begc:bounds%endc,1:nlevdecomp)      ! fraction of potential immobilization supplied by nh4 (no units)
++    real(r8) :: sum_nh4_demand(bounds%begc:bounds%endc,1:nlevdecomp)
++    real(r8) :: sum_nh4_demand_scaled(bounds%begc:bounds%endc,1:nlevdecomp)
++    real(r8) :: sum_no3_demand(bounds%begc:bounds%endc,1:nlevdecomp)
++    real(r8) :: sum_no3_demand_scaled(bounds%begc:bounds%endc,1:nlevdecomp)
++    real(r8) :: sum_ndemand_vr(bounds%begc:bounds%endc, 1:nlevdecomp) !total column N demand (gN/m3/s) at a given level
++    real(r8) :: nuptake_prof(bounds%begc:bounds%endc, 1:nlevdecomp)
+     real(r8) :: sminn_tot(bounds%begc:bounds%endc)
+-    integer  :: nlimit(:, :)          !flag for N limitation
+-    integer  :: nlimit_no3(:, :)      !flag for NO3 limitation
+-    integer  :: nlimit_nh4(:, :)      !flag for NH4 limitation
+-    real(r8) :: residual_sminn_vr(:, :)
++    integer  :: nlimit(bounds%begc:bounds%endc,0:nlevdecomp)          !flag for N limitation
++    integer  :: nlimit_no3(bounds%begc:bounds%endc,0:nlevdecomp)      !flag for NO3 limitation
++    integer  :: nlimit_nh4(bounds%begc:bounds%endc,0:nlevdecomp)      !flag for NH4 limitation
++    real(r8) :: residual_sminn_vr(bounds%begc:bounds%endc, 1:nlevdecomp)
+     real(r8) :: residual_sminn(bounds%begc:bounds%endc)
+-    real(r8) :: residual_smin_nh4_vr(:, :)
+-    real(r8) :: residual_smin_no3_vr(:, :)
++    real(r8) :: residual_smin_nh4_vr(bounds%begc:bounds%endc, 1:nlevdecomp)
++    real(r8) :: residual_smin_no3_vr(bounds%begc:bounds%endc, 1:nlevdecomp)
+     real(r8) :: residual_smin_nh4(bounds%begc:bounds%endc)
+     real(r8) :: residual_smin_no3(bounds%begc:bounds%endc)
+     real(r8) :: residual_plant_ndemand(bounds%begc:bounds%endc)
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeBGCMod.F90
+@@ -679,7 +679,7 @@
+     real(r8):: t1                           ! temperature argument
+     real(r8):: normalization_factor         ! factor by which to offset the decomposition rates frm century to a q10 formulation
+     real(r8):: days_per_year                ! days per year
+-    real(r8):: depth_scalar(:, :) 
++    real(r8):: depth_scalar(bounds%begc:bounds%endc,1:nlevdecomp) 
+     real(r8):: mino2lim                     !minimum anaerobic decomposition rate
+     real(r8):: spinup_geogterm_l1(bounds%begc:bounds%endc) ! geographically-varying spinup term for l1
+     real(r8):: spinup_geogterm_l23(bounds%begc:bounds%endc) ! geographically-varying spinup term for l2 and l3
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeCNMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeCNMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeCNMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemDecompCascadeCNMod.F90
+@@ -597,7 +597,7 @@
+      real(r8):: Q10                          ! temperature dependence
+      real(r8):: froz_q10                     ! separate q10 for frozen soil respiration rates.  default to same as above zero rates
+      real(r8):: decomp_depth_efolding        ! (meters) e-folding depth for reduction in decomposition [
+-     real(r8):: depth_scalar(:, :) 
++     real(r8):: depth_scalar(bounds%begc:bounds%endc,1:nlevdecomp) 
+      real(r8) :: mino2lim                    ! minimum anaerobic decomposition rate as a
+      ! fraction of potential aerobic rate
+      !-----------------------------------------------------------------------
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemDecompMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemDecompMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemDecompMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemDecompMod.F90
+@@ -93,7 +93,7 @@
+     integer :: fc                                           ! lake filter column index
+     integer :: begc,endc                                    ! bounds 
+     !  For methane code
+-    real(r8):: hrsum(:, :)  ! sum of HR (gC/m2/s) 
++    real(r8):: hrsum(bounds%begc:bounds%endc,1:nlevdecomp)  ! sum of HR (gC/m2/s) 
+     !-----------------------------------------------------------------------
+    
+     begc = bounds%begc; endc = bounds%endc
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemLittVertTranspMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemLittVertTranspMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemLittVertTranspMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemLittVertTranspMod.F90
+@@ -119,25 +119,25 @@
+     type(soilbiogeochem_nitrogenflux_type)  , intent(inout) :: soilbiogeochem_nitrogenflux_inst
+     !
+     ! !LOCAL VARIABLES:
+-    real(r8) :: diffus (:, :)                    ! diffusivity (m2/s)  (includes spinup correction, if any)
+-    real(r8) :: adv_flux(:, :)                   ! advective flux (m/s)  (includes spinup correction, if any)
++    real(r8) :: diffus (bounds%begc:bounds%endc,1:nlevdecomp+1)                    ! diffusivity (m2/s)  (includes spinup correction, if any)
++    real(r8) :: adv_flux(bounds%begc:bounds%endc,1:nlevdecomp+1)                   ! advective flux (m/s)  (includes spinup correction, if any)
+     real(r8) :: aaa                                                                ! "A" function in Patankar
+     real(r8) :: pe                                                                 ! Pe for "A" function in Patankar
+     real(r8) :: w_m1, w_p1                                                         ! Weights for calculating harmonic mean of diffusivity
+     real(r8) :: d_m1, d_p1                                                         ! Harmonic mean of diffusivity
+-    real(r8) :: a_tri(:, :)                      ! "a" vector for tridiagonal matrix
+-    real(r8) :: b_tri(:, :)                      ! "b" vector for tridiagonal matrix
+-    real(r8) :: c_tri(:, :)                      ! "c" vector for tridiagonal matrix
+-    real(r8) :: r_tri(:, :)                      ! "r" vector for tridiagonal solution
+-    real(r8) :: d_p1_zp1(:, :)                   ! diffusivity/delta_z for next j  (set to zero for no diffusion)
+-    real(r8) :: d_m1_zm1(:, :)                   ! diffusivity/delta_z for previous j (set to zero for no diffusion)
+-    real(r8) :: f_p1(:, :)                       ! water flux for next j
+-    real(r8) :: f_m1(:, :)                       ! water flux for previous j
+-    real(r8) :: pe_p1(:, :)                      ! Peclet # for next j
+-    real(r8) :: pe_m1(:, :)                      ! Peclet # for previous j
++    real(r8) :: a_tri(bounds%begc:bounds%endc,0:nlevdecomp+1)                      ! "a" vector for tridiagonal matrix
++    real(r8) :: b_tri(bounds%begc:bounds%endc,0:nlevdecomp+1)                      ! "b" vector for tridiagonal matrix
++    real(r8) :: c_tri(bounds%begc:bounds%endc,0:nlevdecomp+1)                      ! "c" vector for tridiagonal matrix
++    real(r8) :: r_tri(bounds%begc:bounds%endc,0:nlevdecomp+1)                      ! "r" vector for tridiagonal solution
++    real(r8) :: d_p1_zp1(bounds%begc:bounds%endc,1:nlevdecomp+1)                   ! diffusivity/delta_z for next j  (set to zero for no diffusion)
++    real(r8) :: d_m1_zm1(bounds%begc:bounds%endc,1:nlevdecomp+1)                   ! diffusivity/delta_z for previous j (set to zero for no diffusion)
++    real(r8) :: f_p1(bounds%begc:bounds%endc,1:nlevdecomp+1)                       ! water flux for next j
++    real(r8) :: f_m1(bounds%begc:bounds%endc,1:nlevdecomp+1)                       ! water flux for previous j
++    real(r8) :: pe_p1(bounds%begc:bounds%endc,1:nlevdecomp+1)                      ! Peclet # for next j
++    real(r8) :: pe_m1(bounds%begc:bounds%endc,1:nlevdecomp+1)                      ! Peclet # for previous j
+     real(r8) :: dz_node(1:nlevdecomp+1)                                            ! difference between nodes
+-    real(r8) :: epsilon_t (:, :, :) !
+-    real(r8) :: conc_trcr(:, :)                  !
++    real(r8) :: epsilon_t (bounds%begc:bounds%endc,1:nlevdecomp+1,1:ndecomp_pools) !
++    real(r8) :: conc_trcr(bounds%begc:bounds%endc,0:nlevdecomp+1)                  !
+     real(r8) :: a_p_0
+     real(r8) :: deficit
+     integer  :: ntype
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemNitrifDenitrifMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemNitrifDenitrifMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemNitrifDenitrifMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemNitrifDenitrifMod.F90
+@@ -156,7 +156,7 @@
+     !
+     ! !LOCAL VARIABLES:
+     integer  :: c, fc, reflev, j
+-    real(r8) :: soil_hr_vr(:, :) ! total soil respiration rate (g C / m3 / s)
++    real(r8) :: soil_hr_vr(bounds%begc:bounds%endc,1:nlevdecomp) ! total soil respiration rate (g C / m3 / s)
+     real(r8) :: g_per_m3__to__ug_per_gsoil
+     real(r8) :: g_per_m3_sec__to__ug_per_gsoil_day
+     real(r8) :: mu, sigma
+@@ -174,8 +174,8 @@
+     real(r8) :: rij_kro_delta         !  Arah and Vinten 1995
+     real(r8) :: rho_w  = 1.e3_r8                   ! (kg/m3)
+     real(r8) :: r_max
+-    real(r8) :: r_min(:, :)
+-    real(r8) :: ratio_diffusivity_water_gas(:, :)
++    real(r8) :: r_min(bounds%begc:bounds%endc,1:nlevdecomp)
++    real(r8) :: ratio_diffusivity_water_gas(bounds%begc:bounds%endc,1:nlevdecomp)
+     real(r8) :: om_frac
+     real(r8) :: anaerobic_frac_sat, r_psi_sat, r_min_sat ! scalar values in sat portion for averaging
+     real(r8) :: organic_max              ! organic matter content (kg/m3) where
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemPotentialMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemPotentialMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemPotentialMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemPotentialMod.F90
+@@ -93,7 +93,7 @@
+     integer :: c,j,k,l,m                                    !indices
+     integer :: fc                                           !filter column index
+     integer :: begc,endc                                    !bounds 
+-    real(r8):: immob(:, :)  !potential N immobilization
++    real(r8):: immob(bounds%begc:bounds%endc,1:nlevdecomp)  !potential N immobilization
+     real(r8):: ratio                                        !temporary variable
+     !-----------------------------------------------------------------------
+    
+diff --git a/components/clm/src/soilbiogeochem/SoilBiogeochemVerticalProfileMod.F90 b/components/clm/src/soilbiogeochem/SoilBiogeochemVerticalProfileMod.F90
+--- a/components/clm/src/soilbiogeochem/SoilBiogeochemVerticalProfileMod.F90
++++ b/components/clm/src/soilbiogeochem/SoilBiogeochemVerticalProfileMod.F90
+@@ -69,8 +69,8 @@
+     real(r8) :: surface_prof(1:nlevdecomp)
+     real(r8) :: surface_prof_tot
+     real(r8) :: rootfr_tot
+-    real(r8) :: cinput_rootfr(:, :)      ! pft-native root fraction used for calculating inputs
+-    real(r8) :: col_cinput_rootfr(:, :)  ! col-native root fraction used for calculating inputs
++    real(r8) :: cinput_rootfr(bounds%begp:bounds%endp, 1:nlevdecomp_full)      ! pft-native root fraction used for calculating inputs
++    real(r8) :: col_cinput_rootfr(bounds%begc:bounds%endc, 1:nlevdecomp_full)  ! col-native root fraction used for calculating inputs
+     integer  :: c, j, fc, p, fp, pi
+     integer  :: alt_ind
+     ! debugging temp variables
+diff --git a/components/clm/src/unit_test_shr/unittestWaterTypeFactory.F90 b/components/clm/src/unit_test_shr/unittestWaterTypeFactory.F90
+--- a/components/clm/src/unit_test_shr/unittestWaterTypeFactory.F90
++++ b/components/clm/src/unit_test_shr/unittestWaterTypeFactory.F90
+@@ -118,8 +118,8 @@
+     logical :: l_enable_consistency_checks
+     logical :: l_enable_isotopes
+     type(water_params_type) :: params
+-    real(r8) :: l_watsat_col(:, :)
+-    real(r8) :: l_t_soisno_col(:, :)
++    real(r8) :: l_watsat_col(bounds%begc:bounds%endc, nlevgrnd)
++    real(r8) :: l_t_soisno_col(bounds%begc:bounds%endc, -nlevsno+1:nlevgrnd)
+ 
+     if (present(t_soisno_col)) then
+        SHR_ASSERT_ALL_FL((ubound(t_soisno_col) == [bounds%endc, nlevgrnd]), sourcefile, __LINE__)

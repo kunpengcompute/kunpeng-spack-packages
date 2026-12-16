@@ -1,0 +1,15 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 59c5077eb..476971a39 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -129,7 +129,9 @@ else() #{{{
+   add_subdirectory(QMCWaveFunctions)
+   add_subdirectory(QMCHamiltonians)
+ 
+-  subdirs(integration_testing)
++  if(BUILD_UNIT_TESTS)
++    subdirs(integration_testing)
++  endif()
+ 
+   add_subdirectory(Estimators)
+   add_subdirectory(QMCDrivers)

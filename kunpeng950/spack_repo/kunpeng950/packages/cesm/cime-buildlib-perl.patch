@@ -1,0 +1,22 @@
+diff --git a/cime/scripts/lib/CIME/build.py b/cime/scripts/lib/CIME/build.py
+--- a/cime/scripts/lib/CIME/build.py
++++ b/cime/scripts/lib/CIME/build.py
+@@ -449,8 +449,16 @@
+         cmd = os.path.join(config_dir, "buildlib")
+         expect(os.path.isfile(cmd), "Could not find buildlib for {}".format(compname))
+ 
+-    compile_cmd = "MODEL={compclass} COMP_CLASS={compclass} COMP_NAME={compname} {python} {cmd} {caseroot} {libroot} {bldroot} ". \
+-        format(compclass=compclass, compname=compname, python=sys.executable, cmd=cmd,
++    # Component buildlib scripts come in two flavours.  Python ones must be run
++    # with the interpreter of this process (python3.11: their
++    # "#!/usr/bin/env python" shebang would resolve to python 3.12 on this
++    # system, where CIME 5.8 breaks on the removed 'imp' module), while perl
++    # ones (CISM's, used by the CESM 2.2.0/2.2.1 F2000climo compset) must be
++    # left to their own shebang -- running perl through python fails with
++    # "SyntaxError: closing parenthesis '}' does not match ...".
++    python = sys.executable + " " if check_for_python(cmd) else ""
++    compile_cmd = "MODEL={compclass} COMP_CLASS={compclass} COMP_NAME={compname} {python}{cmd} {caseroot} {libroot} {bldroot} ". \
++        format(compclass=compclass, compname=compname, python=python, cmd=cmd,
+                caseroot=caseroot, libroot=libroot, bldroot=bldroot)
+     if get_model() != "ufs":
+         compile_cmd = "SMP={} {}".format(stringify_bool(smp), compile_cmd)
