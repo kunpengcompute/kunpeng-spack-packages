@@ -1,0 +1,17 @@
+--- a/src/almo_scf_types.F	2026-10-30 16:52:35.243008920 +0800
++++ b/src/almo_scf_types.F	2026-10-30 16:52:35.251008920 +0800
+@@ -261,8 +261,12 @@
+ 
+       ! guess options
+       ! This prevents a bug in GCC 8/9
+-      TYPE(almo_scf_history_type) :: almo_history = almo_scf_history_type(matrix_p_up_down=null(), matrix_t=null())
+-      TYPE(almo_scf_history_type) :: xalmo_history = almo_scf_history_type(matrix_p_up_down=null(), matrix_t=null())
++      ! NOTE: null() is not a constant expression (F2018 7.5.9) and the HPCKit
++      ! BiSheng flang rejects it ("Constant expression of wrong data type"), so
++      ! use the plain default constructor: the components involved are
++      ! ALLOCATABLE and are unallocated either way.
++      TYPE(almo_scf_history_type) :: almo_history = almo_scf_history_type()
++      TYPE(almo_scf_history_type) :: xalmo_history = almo_scf_history_type()
+       INTEGER :: almo_extrapolation_order = 0
+       INTEGER :: xalmo_extrapolation_order = 0
+ 

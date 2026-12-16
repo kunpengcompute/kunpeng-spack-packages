@@ -1,0 +1,10 @@
+--- a/src/lepton/Operation.h	2019-07-20 00:36:07.000000000 +0800
++++ b/src/lepton/Operation.h	2026-06-02 16:00:39.384000000 +0800
+@@ -68,6 +68,7 @@
+ #include "CustomFunction.h"
+ #include "Exception.h"
+ #include <cmath>
++#include <limits>
+ #include <map>
+ #include <string>
+ #include <vector>

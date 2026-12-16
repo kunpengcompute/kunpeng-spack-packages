@@ -1,0 +1,10 @@
+--- a/psi4/src/create_new_plugin.cc
++++ b/psi4/src/create_new_plugin.cc
+@@ -28,6 +28,7 @@
+ 
+ #include <cstdio>
+ #include <cstdlib>
++#include <iterator>
+ #include <ostream>
+ #include <regex>
+ #include <sstream>

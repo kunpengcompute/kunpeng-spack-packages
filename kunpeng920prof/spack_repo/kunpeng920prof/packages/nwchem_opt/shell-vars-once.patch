@@ -1,0 +1,92 @@
+--- a/src/config/makefile.h
++++ b/src/config/makefile.h
+@@ -318,7 +318,7 @@
+ # see https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=798913                                                                     
+ # see https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=798804 (Debian did not backtrack)                                          
+ #      USE_ARUR = $(shell rm -f aru.tmp;ar -U > aru.tmp 2>&1; head -1 aru.tmp| awk ' /no\ operation/ {print "Y";exit};{print "N"}'; rm -f aru.tmp)
+-  USE_ARUR = $(shell rm -f aru.tmp;ar --help  > aru.tmp 2>&1; grep U aru.tmp| awk ' /ctual\ timest/ {print "Y";exit};'; rm -f aru.tmp)
++  USE_ARUR := $(shell rm -f aru.tmp;ar --help  > aru.tmp 2>&1; grep U aru.tmp| awk ' /ctual\ timest/ {print "Y";exit};'; rm -f aru.tmp)
+       ifeq ($(USE_ARUR),Y)
+         ARFLAGS = rU 
+       endif
+@@ -1090,7 +1090,7 @@
+   endif
+   endif
+ #
+-   _V104=$(shell uname -v 2>&1|awk ' /Version 7./ {print "N";exit}; /Version 8./ {print "Y";exit}')
++   _V104:=$(shell uname -v 2>&1|awk ' /Version 7./ {print "N";exit}; /Version 8./ {print "Y";exit}')
+   ifeq ($(_V104),Y)
+     EXTRA_LIBS +=-lSystemStubs
+ 
+@@ -1631,11 +1631,11 @@
+ 
+ ifneq ($(TARGET),LINUX)
+ ifeq ($(TARGET),$(findstring $(TARGET),LINUX64 CYGWIN64 CATAMOUNT))
+-     GOTMINGW64=$(shell $(CC) -dM -E - </dev/null 2> /dev/null |grep MINGW64|cut -c21)
++     GOTMINGW64:=$(shell $(CC) -dM -E - </dev/null 2> /dev/null |grep MINGW64|cut -c21)
+ ifeq ($(GOTMINGW64),1)
+      _CPU = x86_64
+ else
+-     _CPU = $(shell uname -m  )
++     _CPU := $(shell uname -m  )
+ endif
+ #ifeq ($(NWCHEM_TARGET),LINUX64)
+    ifeq ($(FC),g77)
+@@ -1739,11 +1739,11 @@
+          COPTIONS   = -m64
+        endif
+       endif
+-      GOTCLANG= $(shell $(CC) -dM -E - </dev/null 2> /dev/null |grep __clang__|head -1|cut -c19)
++      GOTCLANG:= $(shell $(CC) -dM -E - </dev/null 2> /dev/null |grep __clang__|head -1|cut -c19)
+       ifeq ($(GOTCLANG),1)
+          COPTIONS   += -fPIC
+       endif
+-      GOTFREEBSD= $(shell uname -o 2>&1|awk ' /FreeBSD/ {print "1";exit}')
++      GOTFREEBSD:= $(shell uname -o 2>&1|awk ' /FreeBSD/ {print "1";exit}')
+       ifdef GOTFREEBSD
+          DEFINES  +=-DMPICH_NO_ATTR_TYPE_TAGS
+       endif
+@@ -1763,13 +1763,13 @@
+         ifeq ($(USE_FLANG),1)
+         GNU_GE_4_6=true
+         else
+-        GNUMAJOR=$(shell $(_FC) -dM -E - < /dev/null 2> /dev/null | grep __GNUC__ |cut -c18)
++        GNUMAJOR:=$(shell $(_FC) -dM -E - < /dev/null 2> /dev/null | grep __GNUC__ |cut -c18)
+         ifdef GNUMAJOR
+-        GNUMINOR=$(shell $(_FC) -dM -E - < /dev/null 2> /dev/null | egrep __GNUC_MINOR | cut -c24)
+-        GNU_GE_4_6 = $(shell [ $(GNUMAJOR) -gt 4 -o \( $(GNUMAJOR) -eq 4 -a $(GNUMINOR) -ge 6 \) ] && echo true)
+-        GNU_GE_4_8 = $(shell [ $(GNUMAJOR) -gt 4 -o \( $(GNUMAJOR) -eq 4 -a $(GNUMINOR) -ge 8 \) ] && echo true)
++        GNUMINOR:=$(shell $(_FC) -dM -E - < /dev/null 2> /dev/null | egrep __GNUC_MINOR | cut -c24)
++        GNU_GE_4_6 := $(shell [ $(GNUMAJOR) -gt 4 -o \( $(GNUMAJOR) -eq 4 -a $(GNUMINOR) -ge 6 \) ] && echo true)
++        GNU_GE_4_8 := $(shell [ $(GNUMAJOR) -gt 4 -o \( $(GNUMAJOR) -eq 4 -a $(GNUMINOR) -ge 8 \) ] && echo true)
+         endif
+-        GNU_GE_6 = $(shell [ $(GNUMAJOR) -ge 6  ] && echo true)
++        GNU_GE_6 := $(shell [ $(GNUMAJOR) -ge 6  ] && echo true)
+         endif
+         ifeq ($(GNU_GE_4_6),true)
+           DEFINES  += -DGCC46
+@@ -2834,8 +2834,11 @@
+ #case guard against case when tools have not been compiled yet
+ #  ifeq ("$(wildcard ${GA_PATH}/bin/ga-config)","")
+ #  else
+-COMM_LIBS=  $(shell ${GA_PATH}/bin/ga-config --network_ldflags)
+-COMM_LIBS +=  $(shell ${GA_PATH}/bin/ga-config --network_libs)
++# keep COMM_LIBS recursive: ga-config exists only after tools are built, and the
++# link step of the top-level make must evaluate it then, not at parse time.
++# 2>/dev/null only silences the early evaluations made before tools are built.
++COMM_LIBS=  $(shell ${GA_PATH}/bin/ga-config --network_ldflags 2>/dev/null)
++COMM_LIBS +=  $(shell ${GA_PATH}/bin/ga-config --network_libs 2>/dev/null)
+ #comex bit
+ #COMM_LIBS +=  $(shell [ -e ${NWCHEM_TOP}/src/tools/build/comex/config.h ] && grep LIBS\ = ${NWCHEM_TOP}/src/tools/build/comex/Makefile|grep -v _LIBS| cut -b 8-) -lpthread
+ COMM_LIBS += $(shell [ -e ${GA_PATH}/bin/comex-config ] && ${GA_PATH}/bin/comex-config --libs) -lpthread
+--- a/src/peigs/DEFS
++++ b/src/peigs/DEFS
+@@ -524,7 +524,7 @@
+ 
+ ifeq ($(peigs_TARGET),$(findstring $(peigs_TARGET),LINUX64 CYGWIN64 CATAMOUNT))
+ #alpha with /tcgmsg
+-_CPU = $(shell uname -m  )
++_CPU := $(shell uname -m  )
+ #hack for mingw64
+ ifeq ($(_CPU),amd64)
+ _CPU = x86_64

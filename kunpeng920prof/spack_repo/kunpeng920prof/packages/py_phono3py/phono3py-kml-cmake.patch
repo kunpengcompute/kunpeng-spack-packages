@@ -1,0 +1,90 @@
+--- a/CMakeLists.txt	2026-12-04 03:21:31.665040070 +0800
++++ b/CMakeLists.txt	2026-12-04 03:21:38.957040070 +0800
+@@ -1,6 +1,8 @@
+ cmake_minimum_required(VERSION 3.15)
+ project(phono3py C)
+ 
++list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
++
+ option(PHPHCALC "Option to build phph calculation module" OFF)
+ option(PHONONCALC "Option to build phonon calculation module" OFF)
+ option(GRIDSYS "Option to build gridsys module" OFF)
+@@ -19,7 +21,7 @@
+ endif()
+ 
+ set(CMAKE_MACOSX_RPATH 1)
+-set(CMAKE_C_FLAGS_RELEASE "-Wall -O2")
++set(CMAKE_C_FLAGS_RELEASE "-Wall -O2 -ffp-contract=off")
+ set(CMAKE_C_FLAGS_DEBUG "-g -DLAGWARNING -DTHMWARNING")
+ 
+ if(NOT CMAKE_BUILD_TYPE)
+@@ -87,7 +89,7 @@
+     endif()
+   endif()
+ 
+-  if(BLAS_LIBRARIES MATCHES "libopenblas")
++  if(BLAS_LIBRARIES MATCHES "kblas")
+     message(STATUS "OpenBLAS detected: Set C-macro MULTITHREADED_BLAS")
+     message(STATUS "Use multithreaded BLAS for phonon calculation.")
+     if(PHPHCALC_USE_MTBLAS)
+@@ -140,7 +142,7 @@
+       endif()
+     endif()
+ 
+-    if(BLAS_LIBRARIES MATCHES "libopenblas")
++    if(BLAS_LIBRARIES MATCHES "kblas")
+       if(PHPHCALC_USE_MTBLAS)
+         target_compile_definitions(ph3py PRIVATE MULTITHREADED_BLAS
+                                                  THM_EPSILON=1e-10)
+@@ -171,7 +173,7 @@
+     endif()
+   endif()
+ 
+-  if(BLAS_LIBRARIES MATCHES "libopenblas")
++  if(BLAS_LIBRARIES MATCHES "kblas")
+     if(PHPHCALC_USE_MTBLAS)
+       target_compile_definitions(ph3py_static PRIVATE MULTITHREADED_BLAS
+                                                       THM_EPSILON=1e-10)
+@@ -211,7 +213,7 @@
+       target_compile_definitions(phcalc PRIVATE MKL_LAPACKE MULTITHREADED_BLAS)
+     endif()
+ 
+-    if(BLAS_LIBRARIES MATCHES "libopenblas")
++    if(BLAS_LIBRARIES MATCHES "kblas")
+       target_compile_definitions(phcalc PRIVATE MULTITHREADED_BLAS)
+     endif()
+ 
+@@ -232,7 +234,7 @@
+                                                      MULTITHREADED_BLAS)
+   endif()
+ 
+-  if(BLAS_LIBRARIES MATCHES "libopenblas")
++  if(BLAS_LIBRARIES MATCHES "kblas")
+     target_compile_definitions(phcalc_static PRIVATE MULTITHREADED_BLAS)
+   endif()
+ 
+--- a/c/reciprocal_to_normal.c	2026-12-04 03:21:31.669040070 +0800
++++ b/c/reciprocal_to_normal.c	2026-12-04 03:21:38.957040070 +0800
+@@ -38,7 +38,7 @@
+ #if defined(MKL_LAPACKE) || defined(SCIPY_MKL_H)
+ #include <mkl_cblas.h>
+ #else
+-#include <cblas.h>
++#include <kblas.h>
+ #endif
+ #endif
+ #include <math.h>
+--- a/setup.py	2026-12-04 03:21:31.689040070 +0800
++++ b/setup.py	2026-12-04 03:32:16.805040070 +0800
+@@ -43,6 +43,11 @@
+     ):
+         args.append("-DPHPHCALC_USE_MTBLAS=on")
+ 
++    # Additional cache variables (e.g. -DBLAS_LIBRARIES/-DLAPACK_LIBRARIES
++    # to point FindBLAS/FindLAPACK at KML) can be supplied via CMAKE_ARGS.
++    if "CMAKE_ARGS" in os.environ:
++        args.extend(os.environ["CMAKE_ARGS"].split())
++
+     # if "CONDA_PREFIX" in os.environ:
+     #     args.append("-DUSE_CONDA_PATH=on")
+     # if "CC" in os.environ:

@@ -1,0 +1,12 @@
+--- a/config/BuildSystem/config/packages/MPI.py
++++ b/config/BuildSystem/config/packages/MPI.py
+@@ -262,7 +262,7 @@
+     if self.checkLink('#include <mpi.h>\n', 'if (MPI_Allreduce(MPI_IN_PLACE,0, 1, MPI_INT, MPI_SUM, MPI_COMM_SELF));\n'):
+       self.haveInPlace = 1
+       self.addDefine('HAVE_MPI_IN_PLACE', 1)
+-    if self.checkLink('#include <mpi.h>\n', 'int count=2; int blocklens[2]={0,1}; MPI_Aint indices[2]={0,1}; MPI_Datatype old_types[2]={0,1}; MPI_Datatype *newtype = 0;\n \
++    if self.checkLink('#include <mpi.h>\n', 'int count=2; int blocklens[2]={0,1}; MPI_Aint indices[2]={0,1}; MPI_Datatype old_types[2]={MPI_DATATYPE_NULL,MPI_DATATYPE_NULL}; MPI_Datatype *newtype = 0;\n \
+                                              if (MPI_Type_create_struct(count, blocklens, indices, old_types, newtype));\n'):
+       self.haveTypeCreateStruct = 1
+     else:
+<id>ce024143-6ec0-4a19-8b20-89f4e2aa6cb5</id>

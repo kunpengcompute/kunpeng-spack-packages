@@ -1,0 +1,21 @@
+--- a/src/pair_potential_types.F	2026-10-30 16:26:38.931008920 +0800
++++ b/src/pair_potential_types.F	2026-10-30 16:26:38.931008920 +0800
+@@ -1767,10 +1767,17 @@
+ !> \author
+ ! **************************************************************************************************
+    SUBROUTINE pair_potential_ace_clean(ace)
++      USE ISO_C_BINDING, ONLY: C_NULL_PTR
+       TYPE(ace_pot_type), POINTER                        :: ace
+ 
+       IF (.NOT. ASSOCIATED(ace)) RETURN
+-      ace = ace_pot_type()
++      ! The HPCKit BiSheng (flang) front end crashes on an empty structure
++      ! constructor for a type that (transitively) contains a C_PTR component,
++      ! so reset the components one by one instead of "ace = ace_pot_type()".
++      ace%ace_file_name = "NULL"
++      ace%atom_ace_type = 0
++      ace%model%c_ptr = C_NULL_PTR
++      IF (ALLOCATED(ace%model%symbolc)) DEALLOCATE (ace%model%symbolc)
+    END SUBROUTINE pair_potential_ace_clean
+ 
+ ! **************************************************************************************************

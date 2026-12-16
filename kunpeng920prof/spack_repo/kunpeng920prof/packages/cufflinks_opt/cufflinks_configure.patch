@@ -1,0 +1,10 @@
+--- configure.ac.bak	2026-07-03 15:07:53.900000000 +0800
++++ configure.ac	2026-07-03 15:07:21.480000000 +0800
+@@ -14,7 +14,6 @@
+ AC_CONFIG_SRCDIR([config.h.in])
+ AC_CONFIG_HEADERS([config.h])
+ AC_CONFIG_AUX_DIR([build-aux])
+-AM_INIT_AUTOMAKE
+ 
+ #AM_PATH_CPPUNIT(1.10.2)
+ 

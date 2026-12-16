@@ -1,0 +1,17 @@
+--- a/deps/v8/src/compiler/turboshaft/assembler.h
++++ b/deps/v8/src/compiler/turboshaft/assembler.h
+@@ -1835,8 +1835,12 @@
+     if constexpr (kTaggedSize == kInt64Size) {                             \
+       return IntPtrOpName(l, r);                                           \
+     } else {                                                               \
+-      static_assert(kTaggedSize == kInt32Size);                            \
+-      static_assert(v8::internal::SmiValuesAre31Bits());                   \
++      /* GCC 12 evaluates static_asserts in discarded if-constexpr branches
++       * when the condition is non-dependent (C++17 rules); clang does not.
++       * Make the asserts depend on the template parameter so they are only
++       * diagnosed when this branch is actually instantiated. */            \
++      static_assert(kTaggedSize == kInt32Size || sizeof(Next*) == 0);      \
++      static_assert(v8::internal::SmiValuesAre31Bits() || sizeof(Next*) == 0); \
+       return Int32OpName(TruncateWordPtrToWord32(l),                       \
+                          TruncateWordPtrToWord32(r));                      \
+     }                                                                      \

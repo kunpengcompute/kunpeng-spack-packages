@@ -1,0 +1,74 @@
+--- a/src/basic/varinfo.F90
++++ b/src/basic/varinfo.F90
+@@ -68,7 +68,7 @@
+       use iso_c_binding
+       implicit none
+       type(c_ptr), intent(in)  :: var
+-      type(c_ptr), intent(out) :: opt
++      type(c_ptr), intent(inout) :: opt
+     end subroutine varinfo_getopt
+ 
+     subroutine varinfo_opt_getinfo(opt, name, val, desc)
+--- a/external_libs/metis-5.1/GKlib/gk_arch.h
++++ b/external_libs/metis-5.1/GKlib/gk_arch.h
+@@ -12,7 +12,7 @@
+ /*************************************************************************
+ * Architecture-specific differences in header files
+ **************************************************************************/
+-#ifdef LINUX
++#if defined(LINUX) || defined(__linux__)
+ #if !defined(__USE_XOPEN)
+ #define __USE_XOPEN
+ #endif
+--- a/src/basic/cuda.F90
++++ b/src/basic/cuda.F90
+@@ -291,6 +291,7 @@
+ 
+     ! -------------------------------------------------
+ 
++#ifdef HAVE_CUDA
+     subroutine cuda_memcpy_htod(cuda_ptr, data, size, offset, async)
+       use iso_c_binding
+       implicit none
+@@ -314,6 +315,7 @@
+       integer(8),      intent(in)    :: offset
+       logical(c_bool), intent(in)    :: async
+     end subroutine cuda_memcpy_dtoh
++#endif
+   end interface
+   
+ end module cuda_oct_m
+--- a/src/basic/multicomm.F90
++++ b/src/basic/multicomm.F90
+@@ -815,13 +815,19 @@
+     
+     PUSH_SUB(multicomm_end)
+ 
++    ! Guard against double finalization: flang runs the automatic
++    ! finalizer chain again at program exit after the explicit cleanup
++    ! already freed everything; dereferencing the deallocated
++    ! mc%group_comm array then segfaults. Latching par_strategy to
++    ! P_STRATEGY_SERIAL makes any repeated call a no-op.
+     if(mc%par_strategy /= P_STRATEGY_SERIAL) then
+ #if defined(HAVE_MPI)
+       ! Delete communicators.
+-      do ii = 1, P_STRATEGY_MAX
+-        ! initialized even if not parallelized
+-        call MPI_Comm_free(mc%group_comm(ii), mpi_err)
+-      end do
++      if (allocated(mc%group_comm)) then
++        do ii = 1, size(mc%group_comm)
++          call MPI_Comm_free(mc%group_comm(ii), mpi_err)
++        end do
++      end if
+       call MPI_Comm_free(mc%dom_st_comm, mpi_err)
+       call MPI_Comm_free(mc%st_kpt_comm, mpi_err)
+       call MPI_Comm_free(mc%dom_st_kpt_comm, mpi_err)
+@@ -833,6 +839,7 @@
+ #endif
+       
+ #endif
++      mc%par_strategy = P_STRATEGY_SERIAL
+     end if
+ 
+     SAFE_DEALLOCATE_A(mc%group_sizes)

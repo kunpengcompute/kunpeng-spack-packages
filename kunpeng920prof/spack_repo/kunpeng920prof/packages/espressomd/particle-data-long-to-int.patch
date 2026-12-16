@@ -1,0 +1,20 @@
+--- a/src/python/espressomd/particle_data.pyx
++++ b/src/python/espressomd/particle_data.pyx
+@@ -870,7 +870,7 @@
+                 cdef int ext_flag = 0
+                 check_type_or_throw_except(
+                     _fixed_coord_flag, 3, int, "Fix has to be 3 ints.")
+-                for i in map(long, range(3)):
++                for i in map(int, range(3)):
+                     if _fixed_coord_flag[i]:
+                         ext_flag |= _COORD_FIXED(i)
+                 set_particle_fix(self._id, ext_flag)
+@@ -880,7 +880,7 @@
+                 fixed_coord_flag = np.array([0, 0, 0], dtype=int)
+                 cdef const int * ext_flag = NULL
+                 pointer_to_fix(self.particle_data, ext_flag)
+-                for i in map(long, range(3)):
++                for i in map(int, range(3)):
+                     if ext_flag[0] & _COORD_FIXED(i):
+                         fixed_coord_flag[i] = 1
+                 return array_locked(fixed_coord_flag)

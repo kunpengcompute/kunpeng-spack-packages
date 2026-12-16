@@ -1,0 +1,11 @@
+--- a/src/core/constraints/Constraints.hpp
++++ b/src/core/constraints/Constraints.hpp
+@@ -94,7 +94,7 @@
+   }
+
+   void on_boxl_change() const {
+-    if (not this->empty()) {
++    if (this->begin() != this->end()) {
+       throw std::runtime_error("The box size can not be changed because there "
+                                "are active constraints.");
+     }

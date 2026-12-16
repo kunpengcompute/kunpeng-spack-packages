@@ -1,0 +1,12 @@
+--- a/config/BuildSystem/script.py
++++ b/config/BuildSystem/script.py
+@@ -233,7 +233,7 @@
+         thread = InShell()
+         thread.start()
+         thread.join(timeout)
+-        if thread.isAlive():
++        if thread.is_alive():
+           error = 'Runaway process exceeded time limit of '+str(timeout)+'s\n'
+           log.write(error)
+           return ('', error, -1)
+<id>936ac5da-7602-4fe5-8173-044a6ddb6f98</id>

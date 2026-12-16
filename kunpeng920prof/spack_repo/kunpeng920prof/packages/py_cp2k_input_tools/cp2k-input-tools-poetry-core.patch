@@ -1,0 +1,10 @@
+--- a/pyproject.toml	2026-12-03 15:34:09.893040070 +0800
++++ b/pyproject.toml	2026-12-03 15:34:09.901040070 +0800
+@@ -64,5 +64,5 @@
+ html_docs = "make html -C docs"
+ 
+ [build-system]
+-requires = ["poetry>=1"]
+-build-backend = "poetry.masonry.api"
++requires = ["poetry-core>=1.0.0"]
++build-backend = "poetry.core.masonry.api"

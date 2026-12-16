@@ -1,0 +1,19 @@
+--- ./CMakeLists.txt.bak	2026-08-21 10:47:42.338516520 +0800
++++ ./CMakeLists.txt	2026-08-21 10:48:41.054516520 +0800
+@@ -23,6 +23,7 @@
+     set(CMAKE_BUILD_TYPE "Release")
+ endif()
+ 
++add_compile_options(-fopenmp)
+ if(${CMAKE_VERSION} VERSION_LESS 3.1)
+     # CMake versions before 3.1 do not understand CMAKE_CXX_STANDARD
+     # remove this block once CMake >=3.1 has fixated in the ecosystem
+@@ -48,7 +49,7 @@
+     SOURCE_DIR ${PROJECT_SOURCE_DIR}/ext/htslib
+     BUILD_IN_SOURCE 1
+     CONFIGURE_COMMAND autoheader && autoconf && ${PROJECT_SOURCE_DIR}/ext/htslib/configure 
+-        --prefix=${PREFIX} --disable-bz2 --disable-lzma --disable-libcurl
++        --prefix=${PREFIX} --disable-bz2 --disable-lzma --disable-libcurl --build=aarch64-unknown-linux-gnu --host=aarch64-unknown-linux-gnu CPPFLAGS=-foverflow-shift-alt-behavior
+     BUILD_COMMAND make lib-static
+     INSTALL_COMMAND ""
+ )

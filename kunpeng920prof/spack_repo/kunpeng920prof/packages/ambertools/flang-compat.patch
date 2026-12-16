@@ -1,0 +1,236 @@
+--- a/AmberTools/src/sebomd/se_etimer.F
++++ b/AmberTools/src/sebomd/se_etimer.F
+@@ -18,7 +18,7 @@
+ #ifdef MPI 
+       tnow = mpi_wtime()
+ #else
+-#  if defined(__PGI) || defined(__flang__)
++#  if defined(__PGI) || defined(__flang__) || defined(__FLANG)
+       call cpu_time(tnow)
+ #  else
+ #     if (__GNUC__ == 4 && __GNUC_MINOR__ <= 1)
+--- a/AmberTools/src/sander/CMakeLists.txt
++++ b/AmberTools/src/sander/CMakeLists.txt
+@@ -274,6 +274,10 @@
+ 
+ set_source_files_properties(ew_fft.F90 PROPERTIES LANGUAGE Fortran COMPILE_OPTIONS "-O2")
+ 
++#BiSheng classic flang 1.5 hits an internal compiler error on asm.F90 at
++#-O2/-O3; cap this file at -O1 (appended after the global -O3 so it wins).
++set_source_files_properties(asm.F90 PROPERTIES COMPILE_OPTIONS "-O1")
++
+ 
+ set_property(SOURCE ${PLUMED_SOURCE} PROPERTY COMPILE_FLAGS ${OPT_CFLAGS_SPC})
+ 
+--- a/AmberTools/src/sander/asm.F90
++++ b/AmberTools/src/sander/asm.F90
+@@ -527,7 +527,7 @@
+         if (string_move) then
+             call add_force_ld
+         else !If string is not moving, the Umbrella Sampling along the path CV is performed
+-            call add_force_sz
++            call add_force_sz(size(x))
+         end if
+ 
+         if (minimize) then
+@@ -767,11 +767,11 @@
+         
+         
+         !--------------------------
+-        subroutine add_force_sz !Potential along path CV (for precise PMF calculation)
+-        
+-#include "../include/memory.h"        
+-            _REAL_, dimension(natom*3) :: grad_s, grad_z
+-            
++        subroutine add_force_sz(n3) !Potential along path CV (for precise PMF calculation)
++
++            integer, intent(in) :: n3
++            _REAL_ :: grad_s(n3), grad_z(n3)
++
+             call get_s(CVs, s, z, Jacobian, grad_s, grad_z)
+             energy = K_l(node)*0.5*(s-pos(node))**2 + K_d*0.5*merge(z, 0._8, z>0._8)**2
+ 
+--- a/AmberTools/src/sander/reg_tet.f
++++ b/AmberTools/src/sander/reg_tet.f
+@@ -2219,7 +2219,7 @@
+   210 continue
+   220 continue
+       if(iabs(isclu).ge.mfull) stop 295
+-      call decomp(isclp, isgcl, isclu, mhalf)
++      call decomp_rt(isclp, isgcl, isclu, mhalf)
+       if(isgcl.ne.1) stop 297
+ c
+ c     test lengths of x, y, z-coordinates, shift and make them integers
+@@ -2317,7 +2317,7 @@
+   240 continue
+   250 continue
+       if(iabs(isclu).ge.mfull) stop 360
+-      call decomp(isclw, isgcl, isclu, mhalf)
++      call decomp_rt(isclw, isgcl, isclu, mhalf)
+       if(isgcl.ne.1) stop 363
+       dfill = dfull/dscli
+       do 260 i = 1, nv
+@@ -2350,7 +2350,7 @@
+   270 continue
+   290 continue
+       if(iabs(isclu).ge.mfull) stop 385
+-      call decomp(isclr, isgcl, isclu, mhalf)
++      call decomp_rt(isclr, isgcl, isclu, mhalf)
+       if(isgcl.ne.1) stop 390
+   300 continue
+ c
+@@ -7796,9 +7796,9 @@
+       ikxf = 2
+       ikyf = 2
+       ikzf = 2
+-      call decomp(ixf, isgxf, ixfuw, mhalf)
+-      call decomp(iyf, isgyf, iyfuw, mhalf)
+-      call decomp(izf, isgzf, izfuw, mhalf)
++      call decomp_rt(ixf, isgxf, ixfuw, mhalf)
++      call decomp_rt(iyf, isgyf, iyfuw, mhalf)
++      call decomp_rt(izf, isgzf, izfuw, mhalf)
+ c
+       call decmp2(ix3, isgx3, ikx3, ixthw, ixth2, mhalf, mfull, isclp)
+       call decmp2(iy3, isgy3, iky3, iythw, iyth2, mhalf, mfull, isclp)
+@@ -7808,13 +7808,13 @@
+       call decmp2(iz5, isgz5, ikz5, izfiw, izfi2, mhalf, mfull, isclp)
+ c
+       iko = 2
+-      call decomp(io, isgo, ixsuw, mhalf)
++      call decomp_rt(io, isgo, ixsuw, mhalf)
+       call muldif(io, ixf, ix2, isgo, isgxf, isgx2, iko, ikxf, ikx2,
+      *              nkmax, mhalf)
+-      call decomp(io, isgo, iysuw, mhalf)
++      call decomp_rt(io, isgo, iysuw, mhalf)
+       call muldif(io, iyf, iy2, isgo, isgyf, isgy2, iko, ikyf, iky2,
+      *              nkmax, mhalf)
+-      call decomp(io, isgo, izsuw, mhalf)
++      call decomp_rt(io, isgo, izsuw, mhalf)
+       call muldif(io, izf, iz2, isgo, isgzf, isgz2, iko, ikzf, ikz2,
+      *              nkmax, mhalf)
+ c
+@@ -7945,34 +7945,34 @@
+       ikx3 = 2
+       iky3 = 2
+       ikz3 = 2
+-      call decomp(ixf, isgxf, ixfuw, mhalf)
+-      call decomp(iyf, isgyf, iyfuw, mhalf)
+-      call decomp(izf, isgzf, izfuw, mhalf)
+-      call decomp(ix3, isgx3, ixthw, mhalf)
+-      call decomp(iy3, isgy3, iythw, mhalf)
+-      call decomp(iz3, isgz3, izthw, mhalf)
++      call decomp_rt(ixf, isgxf, ixfuw, mhalf)
++      call decomp_rt(iyf, isgyf, iyfuw, mhalf)
++      call decomp_rt(izf, isgzf, izfuw, mhalf)
++      call decomp_rt(ix3, isgx3, ixthw, mhalf)
++      call decomp_rt(iy3, isgy3, iythw, mhalf)
++      call decomp_rt(iz3, isgz3, izthw, mhalf)
+ c
+       call decmp2(ix5, isgx5, ikx5, ixfiw, ixfi2, mhalf, mfull, isclp)
+       call decmp2(iy5, isgy5, iky5, iyfiw, iyfi2, mhalf, mfull, isclp)
+       call decmp2(iz5, isgz5, ikz5, izfiw, izfi2, mhalf, mfull, isclp)
+ c
+       iko = 2
+-      call decomp(io, isgo, ixsuw, mhalf)
++      call decomp_rt(io, isgo, ixsuw, mhalf)
+       call muldif(io, ixf, ix2, isgo, isgxf, isgx2, iko, ikxf, ikx2,
+      *              nkmax, mhalf)
+-      call decomp(io, isgo, iysuw, mhalf)
++      call decomp_rt(io, isgo, iysuw, mhalf)
+       call muldif(io, iyf, iy2, isgo, isgyf, isgy2, iko, ikyf, iky2,
+      *              nkmax, mhalf)
+-      call decomp(io, isgo, izsuw, mhalf)
++      call decomp_rt(io, isgo, izsuw, mhalf)
+       call muldif(io, izf, iz2, isgo, isgzf, isgz2, iko, ikzf, ikz2,
+      *              nkmax, mhalf)
+-      call decomp(io, isgo, ixfow, mhalf)
++      call decomp_rt(io, isgo, ixfow, mhalf)
+       call muldif(io, ix3, ix4, isgo, isgx3, isgx4, iko, ikx3, ikx4,
+      *              nkmax, mhalf)
+-      call decomp(io, isgo, iyfow, mhalf)
++      call decomp_rt(io, isgo, iyfow, mhalf)
+       call muldif(io, iy3, iy4, isgo, isgy3, isgy4, iko, iky3, iky4,
+      *              nkmax, mhalf)
+-      call decomp(io, isgo, izfow, mhalf)
++      call decomp_rt(io, isgo, izfow, mhalf)
+       call muldif(io, iz3, iz4, isgo, isgz3, isgz4, iko, ikz3, ikz4,
+      *              nkmax, mhalf)
+ c
+@@ -8087,9 +8087,9 @@
+       ikx4 = 2
+       iky4 = 2
+       ikz4 = 2
+-      call decomp(ix4, isgx4, ixfow, mhalf)
+-      call decomp(iy4, isgy4, iyfow, mhalf)
+-      call decomp(iz4, isgz4, izfow, mhalf)
++      call decomp_rt(ix4, isgx4, ixfow, mhalf)
++      call decomp_rt(iy4, isgy4, iyfow, mhalf)
++      call decomp_rt(iz4, isgz4, izfow, mhalf)
+ c
+       call decmp2(io, isgo, iko, ixsew, ixse2, mhalf, mfull, isclp)
+       call muldif(io, ixf, ix2, isgo, isgxf, isgx2, iko, ikxf, ikx2,
+@@ -8211,12 +8211,12 @@
+       ikx3 = 2
+       iky3 = 2
+       ikz3 = 2
+-      call decomp(ix2, isgx2, ixfiw, mhalf)
+-      call decomp(iy2, isgy2, iyfiw, mhalf)
+-      call decomp(iz2, isgz2, izfiw, mhalf)
+-      call decomp(ix3, isgx3, ixsew, mhalf)
+-      call decomp(iy3, isgy3, iysew, mhalf)
+-      call decomp(iz3, isgz3, izsew, mhalf)
++      call decomp_rt(ix2, isgx2, ixfiw, mhalf)
++      call decomp_rt(iy2, isgy2, iyfiw, mhalf)
++      call decomp_rt(iz2, isgz2, izfiw, mhalf)
++      call decomp_rt(ix3, isgx3, ixsew, mhalf)
++      call decomp_rt(iy3, isgy3, iysew, mhalf)
++      call decomp_rt(iz3, isgz3, izsew, mhalf)
+ c
+       call decmp2(io, isgo, iko, ixthw, ixth2, mhalf, mfull, isclp)
+       call muldif(io, ixf, ix4, isgo, isgxf, isgx4, iko, ikxf, ikx4,
+@@ -8346,12 +8346,12 @@
+       ikx6 = 2
+       iky6 = 2
+       ikz6 = 2
+-      call decomp(ix5, isgx5, ixfuw, mhalf)
+-      call decomp(iy5, isgy5, iyfuw, mhalf)
+-      call decomp(iz5, isgz5, izfuw, mhalf)
+-      call decomp(ix6, isgx6, ixsuw, mhalf)
+-      call decomp(iy6, isgy6, iysuw, mhalf)
+-      call decomp(iz6, isgz6, izsuw, mhalf)
++      call decomp_rt(ix5, isgx5, ixfuw, mhalf)
++      call decomp_rt(iy5, isgy5, iyfuw, mhalf)
++      call decomp_rt(iz5, isgz5, izfuw, mhalf)
++      call decomp_rt(ix6, isgx6, ixsuw, mhalf)
++      call decomp_rt(iy6, isgy6, iysuw, mhalf)
++      call decomp_rt(iz6, isgz6, izsuw, mhalf)
+ c
+       call decmp2(io, isgo, iko, ixfiw, ixfi2, mhalf, mfull, isclp)
+       call muldif(io, ixf, ix2, isgo, isgxf, isgx2, iko, ikxf, ikx2,
+@@ -8485,7 +8485,7 @@
+       parameter (nkmax = 30)
+       integer iu(nkmax), io(nkmax), isgu, isgo, iku, iko, isgcl, ikcl
+ c
+-      call decomp(ia, isga, iwi, mhalf)
++      call decomp_rt(ia, isga, iwi, mhalf)
+       ika = 2
+       if(iwi2.ne.0) then
+          isgcl = 1
+@@ -8493,7 +8493,7 @@
+          call mulmul(ia, isclp, iu, isga, isgcl, isgu, ika, ikcl,
+      *                 iku, nkmax, mhalf)
+          if(iwi2.eq.mfull) iwi2 = 0
+-         call decomp(io, isgo, iwi2, mhalf)
++         call decomp_rt(io, isgo, iwi2, mhalf)
+          isgo = -isgo
+          iko = 2
+          call muldif(iu, io, ia, isgu, isgo, isga, iku, iko, ika,
+@@ -8514,7 +8514,7 @@
+ c     isga is a sign integer (-1, 0, 1)
+ c     ia(1) and ia(2) are integers less than mhalf
+ c
+-      subroutine decomp(ia, isga, iwi, mhalf)
++      subroutine decomp_rt(ia, isga, iwi, mhalf)
+ c
+       integer ia(*), isga, iwi, mhalf, ivi
+ c
