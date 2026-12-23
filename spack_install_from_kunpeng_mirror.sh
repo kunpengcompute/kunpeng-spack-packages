@@ -41,10 +41,10 @@ print_offline_guide() {
     echo "     - spack-1.1.1.tar.gz"
     echo "     - spack_mirror.tar.gz"
     echo ""
-    echo "2) 950/920B repos 压缩包（保存为 kp-spack-kunpeng950.zip）："
+    echo "2) 950/920B repos 压缩包（文件名: kunpeng-spack-packages-kunpeng950.zip）："
     echo "     $REPO_950_URL"
     echo ""
-    echo "3) 920ProF repos 压缩包（保存为 kp-spack-kunpeng920prof.zip）："
+    echo "3) 920ProF repos 压缩包（文件名: kunpeng-spack-packages-kunpeng920prof.zip）："
     echo "     $REPO_920PROF_URL"
     echo ""
 }
@@ -175,24 +175,49 @@ else
     info "进入离线安装模式（将跳过 yum 在线安装依赖）"
 fi
 
+# 包管理器检测（yum / dnf 均可）。离线模式下同样需要检测：
+# 若包管理器缺失、或虽有但没有可用的本地 repo 源，则缺失的系统工具无法自动补齐。
+YUM_BIN=""
+if command -v yum &>/dev/null; then
+    YUM_BIN="yum"
+elif command -v dnf &>/dev/null; then
+    YUM_BIN="dnf"
+fi
+
 if [ "$NETWORK_OK" = "1" ]; then
     info "安装系统依赖包 ..."
-    if command -v yum &>/dev/null; then
+    if [ -n "$YUM_BIN" ]; then
         set +e
-        yum install -y file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel
+        $YUM_BIN install -y file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel
         YUM_EXIT_CODE=$?
         set -e
         if [ "$YUM_EXIT_CODE" -ne 0 ]; then
-            warn "yum 安装系统依赖失败 (exit code: $YUM_EXIT_CODE)，脚本将继续执行"
-            warn "缺失的系统依赖可能导致后续步骤失败，请联网/配置好 yum 源后手动执行: yum install -y file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel"
+            warn "$YUM_BIN 安装系统依赖失败 (exit code: $YUM_EXIT_CODE)，脚本将继续执行"
+            warn "缺失的系统依赖可能导致后续步骤失败，请联网/配置好 $YUM_BIN 源后手动执行: $YUM_BIN install -y file bzip2 ca-certificates g++ gcc gfortran git gzip patch python3 python3-devel tar unzip xz zstd cmake curl gettext wget zlib-devel libcurl-devel openssl-devel"
         else
             info "系统依赖包安装完成"
         fi
     else
-        warn "未检测到 yum 包管理器，跳过系统依赖自动安装（缺失情况见下方工具检查）"
+        warn "未检测到 yum/dnf 包管理器，跳过系统依赖自动安装（缺失情况见下方工具检查）"
     fi
 else
     info "离线模式：跳过 yum 在线安装系统依赖（缺失情况见下方工具检查）"
+    # 离线可用性核实：yum/dnf 的 repolist 无论有无 repo 退出码都是 0，不能用退出码判断，
+    # 需按输出内容区分（有源时输出 repo 表格，无源时输出 "No repositories available"）。
+    if [ -z "$YUM_BIN" ]; then
+        warn "未检测到 yum/dnf 包管理器：离线环境下缺失的系统工具无法自动补齐，请手动安装"
+    else
+        YUM_OFFLINE_OUT=$(timeout 15 "$YUM_BIN" -C repolist 2>/dev/null) || true
+        if [ -n "$YUM_OFFLINE_OUT" ] && ! echo "$YUM_OFFLINE_OUT" | grep -q 'No repositories available'; then
+            if grep -rqiE '^[[:space:]]*baseurl[[:space:]]*=[[:space:]]*(file://|/)' /etc/yum.repos.d/ /etc/dnf/repos.d/ 2>/dev/null; then
+                info "离线模式：检测到 $YUM_BIN 且存在本地 repo 源，可用其补齐缺失工具"
+            else
+                warn "离线模式：$YUM_BIN 存在但未发现本地 repo 源（现有源多为在线源），缺失的系统工具需提前手动准备"
+            fi
+        else
+            warn "离线模式：$YUM_BIN 存在但未检测到可用 repo 源，缺失的系统工具无法用 yum 自动补齐"
+        fi
+    fi
 fi
 
 # 检查依赖工具（缺失不停止，仅提示用户当前环境缺失的工具）
@@ -208,7 +233,19 @@ if [ ${#MISSING_TOOLS[@]} -gt 0 ]; then
     for t in "${MISSING_TOOLS[@]}"; do
         echo "    - $t"
     done
-    warn "联网且 yum 可用时，可执行: yum install -y ${MISSING_TOOLS[*]} 补齐"
+    if [ -n "$YUM_BIN" ]; then
+        # RPM 系里 g++ 对应包名是 gcc-c++，直接拼命令会装不上，这里做一次映射。
+        YUM_PKGS=()
+        for t in "${MISSING_TOOLS[@]}"; do
+            case "$t" in
+                g++) YUM_PKGS+=("gcc-c++") ;;
+                *)   YUM_PKGS+=("$t") ;;
+            esac
+        done
+        warn "联网且 $YUM_BIN 可用时，可执行: $YUM_BIN install -y ${YUM_PKGS[*]} 补齐"
+    else
+        warn "当前环境无 yum/dnf 包管理器，请手动安装上述缺失工具"
+    fi
 else
     info "依赖工具检查通过"
 fi
@@ -407,11 +444,12 @@ REPO_CLONE_DIR="kp-spack"
 HAS_REPO_LOCAL=$(ask_choice "是否已经本地克隆了 ${REPO_NAME} 仓库？[1.是 / 2.否]: " "1 2")
 
 # 根据版本确定离线 repos 压缩包文件名及下载地址
+# （压缩包名即下载后的文件名，无需另行提示保存名）
 if [ "$REPO_NAME" = "kunpeng950" ]; then
-    REPO_ZIP_NAME="kp-spack-kunpeng950.zip"
+    REPO_ZIP_NAME="kunpeng-spack-packages-kunpeng950.zip"
     REPO_ZIP_URL="$REPO_950_URL"
 else
-    REPO_ZIP_NAME="kp-spack-kunpeng920prof.zip"
+    REPO_ZIP_NAME="kunpeng-spack-packages-kunpeng920prof.zip"
     REPO_ZIP_URL="$REPO_920PROF_URL"
 fi
 
@@ -595,8 +633,15 @@ info "  编译路径（build_stage）: ${BUILD_STAGE:-/tmp}"
 # ============================================================
 # 询问是否需要安装hpckit及计算库
 # ============================================================
+# HPCKit 26.1.RC1 源码包信息（离线安装必需，需手动下载并按 sha256 放入本地 mirror）。
+# sha256 与 hpckit 包 recipe（packages/hpckit/package.py）保持一致。
+HPCKIT_VERSION="26.1.RC1"
+HPCKIT_SHA256="3e523dcd2909519536c181f46072ce3595ec98d064c6e0ffd51376ca83ccbf0c"
+HPCKIT_TGZ="HPCKit_${HPCKIT_VERSION}_Linux-aarch64.tar.gz"
+HPCKIT_URL="https://mirrors.huaweicloud.com/kunpeng/archive/HPC/HPCKit/${HPCKIT_TGZ}"
+
 echo ""
-NEED_HPCKIT=$(ask_choice "是否需要安装 hpckit@26.1.RC1 及其计算库？[1.是 / 2.否]: " "1 2")
+NEED_HPCKIT=$(ask_choice "是否需要安装 hpckit@${HPCKIT_VERSION} 及其计算库？[1.是 / 2.否]: " "1 2")
 
 if [ "$NEED_HPCKIT" != "1" ]; then
     info "spack部署完成！"
@@ -611,8 +656,48 @@ if [ "$NETWORK_OK" != "1" ] && [ ! -f "$SPACK_ETC/mirrors.yaml" ]; then
     exit 1
 fi
 
-info "安装 hpckit@26.1.RC1 ..."
-spack install hpckit@26.1.RC1
+# 离线环境：hpckit 源码包必须提前手动下载，脚本校验 sha256 后放入本地 mirror。
+# spack 1.1.1 从 mirror 拉取源码包只认这一个路径（default_mirror_layout 实测确认）：
+#   _source-cache/archive/<sha256 前 2 位>/<sha256>.tar.gz
+# 下载的文件名保持 ${HPCKIT_TGZ} 不变，由脚本复制为上面的 digest 文件名存放。
+if [ "$NETWORK_OK" != "1" ]; then
+    MIRROR_DIR="$DEPLOY_DIR/spack_mirror"
+    HPCKIT_MIRROR_DIGEST="$MIRROR_DIR/_source-cache/archive/${HPCKIT_SHA256:0:2}/${HPCKIT_SHA256}.tar.gz"
+    mkdir -p "$(dirname "$HPCKIT_MIRROR_DIGEST")" || error "无法创建 mirror 目录: $MIRROR_DIR"
+
+    # 校验 mirror 内 hpckit 源码包是否就位且 sha256 匹配
+    verify_hpckit_mirror() {
+        [ -f "$HPCKIT_MIRROR_DIGEST" ] || return 1
+        local actual
+        actual=$(sha256sum "$HPCKIT_MIRROR_DIGEST" | awk '{print $1}')
+        [ "$actual" = "$HPCKIT_SHA256" ]
+    }
+
+    while true; do
+        if verify_hpckit_mirror; then
+            info "本地 mirror 中 hpckit 源码包已就位，sha256 校验通过"
+            break
+        fi
+        echo ""
+        warn "离线安装 hpckit@${HPCKIT_VERSION} 需要手动下载源码包 ${HPCKIT_TGZ} 并按 sha256 校验："
+        echo "    下载链接: $HPCKIT_URL"
+        echo "    sha256:   $HPCKIT_SHA256"
+        echo ""
+        HPCKIT_SRC_DIR=$(ask_dir_with_files "请输入已下载的 ${HPCKIT_TGZ} 所在目录（脚本将校验 sha256 并放入本地离线 mirror）: " "$HPCKIT_TGZ")
+        HPCKIT_SRC_DIR=$(cd "$HPCKIT_SRC_DIR" && pwd)
+        actual=$(sha256sum "$HPCKIT_SRC_DIR/$HPCKIT_TGZ" | awk '{print $1}')
+        if [ "$actual" != "$HPCKIT_SHA256" ]; then
+            warn "sha256 校验失败：期望 $HPCKIT_SHA256，实际 $actual"
+            warn "请确认文件为 HPCKit ${HPCKIT_VERSION} 的完整源码包后重试"
+            continue
+        fi
+        cp "$HPCKIT_SRC_DIR/$HPCKIT_TGZ" "$HPCKIT_MIRROR_DIGEST"
+        info "源码包已放入本地离线 mirror: $HPCKIT_MIRROR_DIGEST"
+    done
+fi
+
+info "安装 hpckit@${HPCKIT_VERSION} ..."
+spack install "hpckit@${HPCKIT_VERSION}"
 
 # ============================================================
 # 安装计算库（gcc + bisheng 双版本）
@@ -746,9 +831,9 @@ with open(path, "w", encoding="utf-8") as f:
 PY
 }
 
-# ============================================================
+# ===========================================================
 # 拷贝 packages.yaml 到 spack 配置目录
-# ============================================================
+# ===========================================================
 if [ -f "$HOME/.spack/packages.yaml" ]; then
     info "为 llvm/gcc 外部编译器补充 fc/f77/f90 ..."
     patch_packages_yaml "$HOME/.spack/packages.yaml"
