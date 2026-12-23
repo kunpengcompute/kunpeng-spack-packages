@@ -12,9 +12,11 @@ class Kpspblas(Package):
 
     license("UNKNOWN", checked_by="github_user1")
 
+    version("26.1.RC1")
     version("26.0.RC1")
     version("25.1.0")
 
+    depends_on("hpckit@26.1.RC1", when="@26.1.RC1")
     depends_on("hpckit@26.0.RC1", when="@26.0.RC1")
     depends_on("hpckit@25.1.0", when="@25.1.0")
 
@@ -97,9 +99,19 @@ class Kpspblas(Package):
         include_dir = os.path.join(self._get_kml_prefix(), "include")
         return find_headers(["kspblas"], include_dir, recursive=False)
 
+    def _kml_common_lib_dirs(self):
+        kml = self._get_kml_prefix()
+        return [
+            os.path.join(kml, "lib"),
+            os.path.join(kml, "lib", "noarch"),
+        ]
+
     def setup_run_environment(self, env):
         for lib_dir in self.libs.directories:
             env.prepend_path("LD_LIBRARY_PATH", lib_dir)
+        for lib_dir in self._kml_common_lib_dirs():
+            if os.path.isdir(lib_dir):
+                env.prepend_path("LD_LIBRARY_PATH", lib_dir)
 
         include_dir = os.path.join(self._get_kml_prefix(), "include")
         if os.path.isdir(include_dir):
@@ -110,6 +122,10 @@ class Kpspblas(Package):
         for lib_dir in self.libs.directories:
             env.prepend_path("LD_LIBRARY_PATH", lib_dir)
             env.prepend_path("LIBRARY_PATH", lib_dir)
+        for lib_dir in self._kml_common_lib_dirs():
+            if os.path.isdir(lib_dir):
+                env.prepend_path("LD_LIBRARY_PATH", lib_dir)
+                env.prepend_path("LIBRARY_PATH", lib_dir)
 
         include_dir = os.path.join(self._get_kml_prefix(), "include")
         if os.path.isdir(include_dir):
@@ -120,3 +136,4 @@ class Kpspblas(Package):
         mkdirp(prefix)
         with open(os.path.join(prefix, ".spack_wrapper"), "w") as f:
             f.write("This is a wrapper package for hpckit\n")
+
