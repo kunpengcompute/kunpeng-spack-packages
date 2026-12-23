@@ -19,7 +19,18 @@ class Kpscasolver(Package):
     depends_on("hpckit@26.1.RC1", when="@26.1.RC1")
     depends_on("hpckit@26.0.RC1", when="@26.0.RC1")
     depends_on("hpckit@25.1.0", when="@25.1.0")
-    depends_on("mpi")
+    # KML 的 libkscasolver 实际动态链接 hpckit 自带的 hmpi（SONAME libmpi.so.40），
+    # 显式依赖 hmpi 而非泛型 mpi，保证依赖图谱与运行时一致。
+    depends_on(
+        "hmpi compiler_variant=gcc",
+        when="compiler_variant=gcc",
+        type=("build", "link", "run"),
+    )
+    depends_on(
+        "hmpi compiler_variant=bisheng",
+        when="compiler_variant=bisheng",
+        type=("build", "link", "run"),
+    )
 
     variant(
         "compiler_variant",
