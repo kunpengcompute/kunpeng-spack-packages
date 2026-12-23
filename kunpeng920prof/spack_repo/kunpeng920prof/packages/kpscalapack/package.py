@@ -19,7 +19,19 @@ class Kpscalapack(Package):
     depends_on("hpckit@26.1.RC1", when="@26.1.RC1")
     depends_on("hpckit@26.0.RC1", when="@26.0.RC1")
     depends_on("hpckit@25.1.0", when="@25.1.0")
-    depends_on("mpi")
+    # KML 的 libkscalapack 实际动态链接 hpckit 自带的 hmpi（SONAME libmpi.so.40，
+    # 无 RPATH，运行时靠 LD_LIBRARY_PATH）。显式依赖 hmpi 而非泛型 mpi，
+    # 避免 concretize 解析到系统/openmpi 造成依赖图谱与运行时不一致。
+    depends_on(
+        "hmpi compiler_variant=gcc",
+        when="compiler_variant=gcc",
+        type=("build", "link", "run"),
+    )
+    depends_on(
+        "hmpi compiler_variant=bisheng",
+        when="compiler_variant=bisheng",
+        type=("build", "link", "run"),
+    )
 
     variant(
         "compiler_variant",
