@@ -4,7 +4,14 @@ from spack.package import *
 
 
 class Kpfft(Package):
-    """KML kpfft wrapper for HPCKit - provides kpfft virtual package."""
+    """KML native FFT library (libkfft/libkfftf) from HPCKit.
+
+    Provides KML's native FFT interface optimized for Kunpeng processors.
+    The library is ISA-specific (neon/sve/sve512) and selected automatically
+    based on CPU type.
+
+    For standard FFTW3-compatible interface (libfftw3/libfftw3f), use kpfftw.
+    """
 
     homepage = "https://www.hikunpeng.com/developer/hpc/hpckit-download"
 
@@ -12,9 +19,11 @@ class Kpfft(Package):
 
     license("UNKNOWN", checked_by="github_user1")
 
+    version("26.1.RC1")
     version("26.0.RC1")
     version("25.1.0")
-    # 依赖基础包，版本必须匹配
+   
+    depends_on("hpckit@26.1.RC1", when="@26.1.RC1")
     depends_on("hpckit@26.0.RC1", when="@26.0.RC1")
     depends_on("hpckit@25.1.0", when="@25.1.0")
 
@@ -25,8 +34,6 @@ class Kpfft(Package):
         multi=False,
         description="Compiler variant for KML libraries",
     )
-
-    provides("fftw-api@3")
 
     @staticmethod
     def _parse_cpuinfo():
@@ -63,32 +70,34 @@ class Kpfft(Package):
         hpckit_prefix = self.spec["hpckit"].prefix
         compiler_var = self.spec.variants["compiler_variant"].value
         return os.path.join(
-            hpckit_prefix, "HPCKit", str(self.spec["hpckit"].version), "kml", compiler_var
+            hpckit_prefix, "HPCKit", str(self.spec["hpckit"].version),
+            "kml", compiler_var,
         )
 
-    def _lib_dirs(self):
+    def _lib_dir(self):
         kml = self._get_kml_prefix()
         isa = self._detect_isa()
-        return [
-            os.path.join(kml, "lib", isa),
-        ]
+        return os.path.join(kml, "lib", isa)
 
     @property
     def libs(self):
-        for lib_dir in self._lib_dirs():
-            if os.path.isdir(lib_dir):
-                libs = find_libraries(["libkfft","libkfftf"], lib_dir, shared=True, recursive=False)
-                if libs:
-                    return libs
+        lib_dir = self._lib_dir()
+        if os.path.isdir(lib_dir):
+            libs = find_libraries(
+                ["libkfft", "libkfftf"], lib_dir, shared=True, recursive=False
+            )
+            if libs:
+                return libs
         return LibraryList([])
 
     @property
     def headers(self):
         include_dir = os.path.join(self._get_kml_prefix(), "include")
-        return find_headers(["fftw3","kfft"], include_dir, recursive=False)
+        return find_headers(["kfft"], include_dir, recursive=False)
 
     def setup_run_environment(self, env):
-        for lib_dir in self.libs.directories:
+        lib_dir = self._lib_dir()
+        if os.path.isdir(lib_dir):
             env.prepend_path("LD_LIBRARY_PATH", lib_dir)
 
         include_dir = os.path.join(self._get_kml_prefix(), "include")
@@ -96,11 +105,9 @@ class Kpfft(Package):
             env.prepend_path("CPATH", include_dir)
             env.prepend_path("INCLUDE", include_dir)
 
-    def setup_dependent_package(self, module, dependent_spec):
-        self.spec.fftw_libs = self.libs
-
     def setup_dependent_build_environment(self, env, dependent_spec):
-        for lib_dir in self.libs.directories:
+        lib_dir = self._lib_dir()
+        if os.path.isdir(lib_dir):
             env.prepend_path("LD_LIBRARY_PATH", lib_dir)
             env.prepend_path("LIBRARY_PATH", lib_dir)
 
@@ -113,4 +120,3 @@ class Kpfft(Package):
         mkdirp(prefix)
         with open(os.path.join(prefix, ".spack_wrapper"), "w") as f:
             f.write("This is a wrapper package for hpckit\n")
-    

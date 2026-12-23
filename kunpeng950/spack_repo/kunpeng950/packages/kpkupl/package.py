@@ -12,9 +12,11 @@ class Kpkupl(Package):
 
     license("UNKNOWN", checked_by="github_user1")
 
+    version("26.1.RC1")
     version("26.0.RC1")
     version("25.1.0")
 
+    depends_on("hpckit@26.1.RC1", when="@26.1.RC1")
     depends_on("hpckit@26.0.RC1", when="@26.0.RC1")
     depends_on("hpckit@25.1.0", when="@25.1.0")
 
@@ -51,7 +53,7 @@ class Kpkupl(Package):
             if libs:
                 return libs
         return LibraryList([])
-    
+
     @property
     def headers(self):
         include_dir = os.path.join(self._get_kupl_prefix(), "include")
@@ -84,5 +86,4 @@ class Kpkupl(Package):
         mkdirp(prefix)
         with open(os.path.join(prefix, ".spack_wrapper"), "w") as f:
             f.write("This is a wrapper package for hpckit\n")
-
 

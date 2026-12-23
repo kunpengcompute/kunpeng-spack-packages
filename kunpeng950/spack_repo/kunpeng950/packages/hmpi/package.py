@@ -92,9 +92,13 @@ class Hmpi(Package):
         hucx = self._get_hucx_prefix()
         xucg = self._get_xucg_prefix()
 
-        bin_dir = os.path.join(hmpi, "bin")
-        if os.path.isdir(bin_dir):
-            env.prepend_path("PATH", bin_dir)
+        for bin_dir in [
+            os.path.join(xucg, "bin"),
+            os.path.join(hucx, "bin"),
+            os.path.join(hmpi, "bin"),
+        ]:
+            if os.path.isdir(bin_dir):
+                env.prepend_path("PATH", bin_dir)
 
         for lib_dir in [
             os.path.join(hmpi, "lib"),
@@ -142,9 +146,13 @@ class Hmpi(Package):
                 env.prepend_path("LD_LIBRARY_PATH", lib_dir)
                 env.prepend_path("LIBRARY_PATH", lib_dir)
 
-        bin_dir = os.path.join(hmpi, "bin")
-        if os.path.isdir(bin_dir):
-            env.prepend_path("PATH", bin_dir)
+        for bin_dir in [
+            os.path.join(xucg, "bin"),
+            os.path.join(hucx, "bin"),
+            os.path.join(hmpi, "bin"),
+        ]:
+            if os.path.isdir(bin_dir):
+                env.prepend_path("PATH", bin_dir)
 
         for include_dir in [
             os.path.join(hmpi, "include"),

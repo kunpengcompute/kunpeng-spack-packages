@@ -20,16 +20,10 @@ class Kpkml(Package):
     version("26.1.RC1")
     version("26.0.RC1")
     version("25.1.0")
-
+    # 依赖基础包，版本必须匹配
     depends_on("hpckit@26.1.RC1", when="@26.1.RC1")
     depends_on("hpckit@26.0.RC1", when="@26.0.RC1")
     depends_on("hpckit@25.1.0", when="@25.1.0")
-
-   # depends_on("kpblas")
-   # depends_on("kpfft")
-   # depends_on("kpksvml")
-   # depends_on("kpvml")
-   # depends_on("kplapack")
 
     variant(
         "compiler_variant",
@@ -38,6 +32,17 @@ class Kpkml(Package):
         multi=False,
         description="Compiler variant for KML libraries",
     )
+
+    depends_on("kpblas compiler_variant=gcc", when="compiler_variant=gcc")
+    depends_on("kpblas compiler_variant=bisheng", when="compiler_variant=bisheng")
+    depends_on("kpfft compiler_variant=gcc", when="compiler_variant=gcc")
+    depends_on("kpfft compiler_variant=bisheng", when="compiler_variant=bisheng")
+    depends_on("kpksvml compiler_variant=gcc", when="compiler_variant=gcc")
+    depends_on("kpksvml compiler_variant=bisheng", when="compiler_variant=bisheng")
+    depends_on("kpvml compiler_variant=gcc", when="compiler_variant=gcc")
+    depends_on("kpvml compiler_variant=bisheng", when="compiler_variant=bisheng")
+    depends_on("kplapack compiler_variant=gcc", when="compiler_variant=gcc")
+    depends_on("kplapack compiler_variant=bisheng", when="compiler_variant=bisheng")
 
     def _get_kml_prefix(self):
         hpckit_prefix = self.spec["hpckit"].prefix
@@ -81,3 +86,4 @@ class Kpkml(Package):
         mkdirp(prefix)
         with open(os.path.join(prefix, ".spack_wrapper"), "w") as f:
             f.write("This is a wrapper package for hpckit\n")
+
